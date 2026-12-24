@@ -10,13 +10,15 @@ from pathlib import Path
 # Local imports
 # --------------------------------------------------------------------- #
 
+from controls import Controls
 from log import init_logger
 
 # Constants
 # --------------------------------------------------------------------- #
 
 ROOT = Path(__file__).resolve().parents[1]
-ADB = ROOT / "platform-tools" / "adb.exe"
+SERIAL = os.getenv("ANDROID_SERIAL")
+ADB = [str(ROOT / "platform-tools" / "adb.exe"), *(["-s", SERIAL] if SERIAL else ["-d"])]
 LOG_FILE = ROOT / "logs" / "streaming_android_pre_4.4.log"
 REFRESH_MS = 25
 
@@ -36,11 +38,9 @@ class ScreenLabel(tk.Label):
 # --------------------------------------------------------------------- #
 
 def capture():
-	serial = os.getenv("ANDROID_SERIAL")
-	target = ["-s", serial] if serial else ["-d"]
 	shell_command = "while true; do screencap || break; done"
 	process = subprocess.Popen(
-		[str(ADB), *target, "shell", shell_command],
+		[*ADB, "shell", shell_command],
 		stdout=subprocess.PIPE,
 		creationflags=subprocess.CREATE_NO_WINDOW
 	)
@@ -123,6 +123,7 @@ def main() -> int:
 	window.title("Android < 4.4 | USB")
 	screen = ScreenLabel(window, text="Connessione ADB...", borderwidth=0)
 	screen.pack()
+	controls = Controls(screen, ADB, logger)
 
 	worker = threading.Thread(target=receive, daemon=True)
 	worker.start()
@@ -130,6 +131,7 @@ def main() -> int:
 	window.mainloop()
 
 	stop.set()
+	controls.close()
 	try:
 		frames.get_nowait()
 

@@ -15,6 +15,7 @@ Realizzare una dashboard semplice per consultare i dati dell'impianto fotovoltai
 
 ## Strumenti Python
 
+- Usa la libreria standard. Se serve una dipendenza Python esterna, chiedi prima all'utente di predisporre un ambiente virtuale e attendi la sua conferma prima di installarla.
 - Tieni gli strumenti locali in `tools/` e gli eventuali log in `logs/`. Per le modifiche Python applica la skill [code-style](.agents/skills/code-style/SKILL.md).
 - Per gli script usa `from log import init_logger` e configura il logger nella sezione `App`. Usa `main() -> int` come punto di ingresso e registra gli errori con `logger.exception`.
 - Inizia il file con una riga vuota, indenta con tab e separa le sezioni con i banner della skill. Usa commenti e docstring in inglese, virgolette doppie per le stringhe, singole per i caratteri e f-string per l'interpolazione.
@@ -31,7 +32,9 @@ Dati rilevati via USB sul Miia MT-700A con ADB. Il tablet esegue Android 4.2.2 (
 
 ## Verifica
 
-Per vedere lo schermo via USB, esegui `python .\tools\streaming_android_pre_4.4.py` dalla radice della repo con il debug USB autorizzato. Il visualizzatore usa `platform-tools/adb.exe` e registra avvio, arresto ed errori in `logs/streaming_android_pre_4.4.log`. Se sono connessi più dispositivi, imposta `ANDROID_SERIAL` per selezionare il tablet.
+Per vedere e controllare lo schermo via USB, esegui `python .\tools\streaming_android_pre_4.4.py` dalla radice della repo con il debug USB autorizzato. Il visualizzatore usa `platform-tools/adb.exe` e registra avvio, arresto ed errori in `logs/streaming_android_pre_4.4.log`. Se sono connessi più dispositivi, imposta `ANDROID_SERIAL` per selezionare il tablet.
+
+I comandi sono descritti nel [README](README.md). Sul Miia verifica clic, trascinamento, digitazione e rilascio del contatto alla chiusura della finestra. Per il touch nativo controlla il dispositivo di input e l'orientamento prima di inviare eventi. Usa i comandi ADB standard per gli altri tablet.
 
 Lo streaming è destinato ai tablet con Android precedente alla 4.4. Sul Miia con Android 4.2.2 la shell ADB aggiunge due caratteri CR per ogni LF e `screencap` restituisce pixel RGBA. Verifica queste due condizioni prima di usare lo strumento su altri dispositivi.
 
