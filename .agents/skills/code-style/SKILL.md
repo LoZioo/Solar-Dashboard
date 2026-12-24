@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: Apply Solar-Dashboard conventions to HTML, CSS, JavaScript, and Home Assistant configuration.
+description: Apply Solar-Dashboard conventions to HTML, CSS, JavaScript, Python tools, and Home Assistant configuration.
 ---
 
 # Code Style
@@ -26,6 +26,32 @@ Use lowercase, hyphenated class names. Group rules by component and keep respons
 Use `camelCase` for variables and functions and `UPPER_SNAKE_CASE` for fixed constants. Include units in names where they clarify a value, such as `POLL_INTERVAL_MS`. Use braces for control blocks and spaces around binary operators.
 
 Keep data retrieval separate from display formatting. Preserve zero readings and handle missing, unavailable, and stale data explicitly. Show connection status and the time of the last valid reading. Update only the elements that changed and avoid overlapping requests.
+
+## Python
+
+Use Python for local tools in `tools/`. Write any log files under the repository's `logs/` directory. Resolve paths from `__file__` with `pathlib.Path` so tools work from any working directory.
+
+- Start with one blank line. Use tabs for indentation and double quotes for strings. Reserve single quotes for individual characters such as `'w'`. Use f-strings for interpolation.
+- Use only the sections the file needs. Order imports as `Imports` for standard and third-party libraries, `Local imports` for project modules, and `Module imports` for relative imports. Group related module imports and keep `from` imports together.
+- Follow imports with `Constants`, `Types`, `Local variables`, `Functions`, `Classes`, and `App` as applicable. Use the same banner for each section, followed by a blank line.
+
+```python
+# Functions
+# --------------------------------------------------------------------- #
+
+def format_power(watts: int) -> str:
+	return f"{watts} W"
+```
+
+- Use `UPPER_SNAKE_CASE` without a leading underscore for constants such as `REFRESH_MS`. Use lowercase `snake_case` without leading underscores for all variables and functions, including module variables and internal functions. Examples include `frames`, `stop`, and `format_power`. Use `PascalCase` for classes, `@final` for classes closed to extension, and `snake_case_t` for type aliases.
+- Annotate parameters and returned values in new or modified functions. Omit `-> None` for implicit returns. Use `X | None` for optional types and built-in generics such as `list[str]` and `dict[str, int]`.
+- Prefer single-line signatures. For multiline methods keep `self` on the first line, indent one parameter per line with a tab, and align the closing parenthesis with `def`. Wrap long calls with one argument per line. Separate logical blocks with empty lines, including a blank line before `except` and `finally`.
+- Use brief English `#` comments and triple-quoted English docstrings for longer descriptions. Reserve `# !!!` for explicit user requests.
+- Catch exceptions at the boundary that handles them. Log the error and use a bare `raise` when the caller needs to handle it. Use `except Exception as e:` for a general handler.
+
+- When importing symbols from one module, list types first, then functions, variables, and constants. Declare typed instance attributes above the methods in the same order as their assignments in the constructor.
+- Leave a blank line after a docstring unless the entire remaining body is a single simple statement on one line.
+- In entry scripts, use `from log import init_logger` under `Local imports`. Configure the shared logger in `App` with `init_logger(name, level, log_file)` and define `main() -> int`. Use `logger.exception` inside exception handlers. Quote paths with double quotes in interpolated log and error messages.
 
 ## Home Assistant configuration
 

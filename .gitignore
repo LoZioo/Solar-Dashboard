@@ -3,6 +3,7 @@ __pycache__
 
 out
 tmp
+logs
 platform-tools
 
 *.bak

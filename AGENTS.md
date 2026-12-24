@@ -13,15 +13,26 @@ Realizzare una dashboard semplice per consultare i dati dell'impianto fotovoltai
 - Per l'integrazione con Home Assistant, rendi configurabili l'indirizzo e gli identificativi delle entità. Tieni le credenziali fuori dal repository e dai file pubblici della dashboard.
 - Distingui una lettura pari a zero da un dato assente o non aggiornato. Segnala la perdita di connessione e mostra l'ora dell'ultima lettura valida.
 
+## Strumenti Python
+
+- Tieni gli strumenti locali in `tools/` e gli eventuali log in `logs/`. Per le modifiche Python applica la skill [code-style](.agents/skills/code-style/SKILL.md).
+- Per gli script usa `from log import init_logger` e configura il logger nella sezione `App`. Usa `main() -> int` come punto di ingresso e registra gli errori con `logger.exception`.
+- Inizia il file con una riga vuota, indenta con tab e separa le sezioni con i banner della skill. Usa commenti e docstring in inglese, virgolette doppie per le stringhe, singole per i caratteri e f-string per l'interpolazione.
+- Usa `UPPER_SNAKE_CASE` per le costanti e `snake_case` minuscolo per variabili e funzioni, sempre senza underscore iniziali. Raggruppa le funzioni nella sezione `Functions`. Tipizza i parametri e i valori restituiti, omettendo `-> None` per i ritorni impliciti. Riserva `# !!!` alle richieste esplicite dell'utente.
+
 ## Tablet di riferimento
 
 Dati rilevati via USB sul Miia MT-700A con ADB. Il tablet esegue Android 4.2.2 (API 17) e la shell ADB dispone già dei permessi di root.
 
 - Scheda Rockchip RK2928board, CPU ARMv7 a un core fino a 1,008 GHz, GPU Mali-400 MP e 392 MiB di RAM a disposizione del sistema, senza swap.
 - Schermo touch da 800 × 480 pixel in orizzontale, densità logica di 160 dpi. Con la barra di sistema visibile, Android riserva alle app 800 × 432 pixel in orizzontale e 480 × 752 in verticale.
-- Browser installati: Firefox 68.11.0 e browser Android 1.1.02-20121116-4.1. Usa Firefox come primo riferimento per le prove. Misura l'area della pagina nel browser in entrambi gli orientamenti prima di fissare le dimensioni del layout.
+- Per ora usa il **browser Android di sistema** (`com.android.browser`, versione 1.1.02-20121116-4.1) come riferimento per le prove di compatibilità e prestazioni. Misura l'area della pagina in entrambi gli orientamenti prima di fissare le dimensioni del layout. Sul tablet è installato anche Firefox 68.11.0.
 - Al momento del rilievo erano liberi 601 MiB in `/data` e 149,5 MiB in `/mnt/sdcard`.
 
 ## Verifica
 
-Al momento la repo contiene solo la documentazione e la licenza. Non sono ancora definiti comandi di avvio, build o test. Quando sarà disponibile l'interfaccia, verifica sul Miia MT-700A il layout in verticale e in orizzontale e l'uso tramite tocco. Registra il nome e la versione del browser usato per la prova. Per le modifiche all'integrazione, verifica anche la disconnessione e il ripristino del collegamento.
+Per vedere lo schermo via USB, esegui `python .\tools\streaming_android_pre_4.4.py` dalla radice della repo con il debug USB autorizzato. Il visualizzatore usa `platform-tools/adb.exe` e registra avvio, arresto ed errori in `logs/streaming_android_pre_4.4.log`. Se sono connessi più dispositivi, imposta `ANDROID_SERIAL` per selezionare il tablet.
+
+Lo streaming è destinato ai tablet con Android precedente alla 4.4. Sul Miia con Android 4.2.2 la shell ADB aggiunge due caratteri CR per ogni LF e `screencap` restituisce pixel RGBA. Verifica queste due condizioni prima di usare lo strumento su altri dispositivi.
+
+Quando sarà disponibile l'interfaccia, verifica sul Miia MT-700A il layout in verticale e in orizzontale e l'uso tramite tocco. Registra il nome e la versione del browser usato per la prova. Per le modifiche all'integrazione, verifica anche la disconnessione e il ripristino del collegamento.
