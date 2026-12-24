@@ -1,0 +1,11 @@
+__pycache__
+.venv
+
+out
+tmp
+platform-tools
+
+*.bak
+*.old
+
+ToDo.md
