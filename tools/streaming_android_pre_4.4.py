@@ -25,8 +25,11 @@ LOG_FILE = ROOT / "logs" / "streaming_android_pre_4.4.log"
 init_logger(logger.name, logging.DEBUG, LOG_FILE)
 
 def main() -> int:
+	logger.info("Starting USB screen streaming")
 	streaming = Streaming(ADB, os.getenv("ANDROID_SERIAL"))
 	streaming.run()
+
+	logger.info("USB screen streaming stopped")
 	return 0
 
 if __name__ == "__main__":

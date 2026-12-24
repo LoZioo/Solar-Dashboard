@@ -3,7 +3,7 @@
 # Imports
 # --------------------------------------------------------------------- #
 
-import io, os, queue, re, shlex, struct, subprocess, tempfile, threading, zlib
+import io, os, queue, re, shlex, struct, subprocess, tempfile, threading, time, zlib
 import tkinter as tk
 
 from pathlib import Path
@@ -18,6 +18,7 @@ from ..log import logger
 # --------------------------------------------------------------------- #
 
 REFRESH_MS = 25
+STATS_INTERVAL_SECS = 10
 KEY_CODES = {
 	"Escape": 4, "F1": 3, "F2": 82, "F3": 187, "F4": 84,
 	"F5": 24, "F6": 25, "F7": 164,
@@ -125,11 +126,23 @@ class Capture:
 		)
 
 	def fast_capture(self) -> bool:
-		clang = Path(os.getenv("ProgramFiles", "C:/Program Files")) / "LLVM" / "bin" / "clang.exe"
-		if not clang.is_file() or self.adb_output("shell", "getprop ro.product.model").strip() != b"MT-700A":
+		info = self.adb_output(
+			"shell", "id; getprop ro.product.model; getprop ro.build.version.release; "
+			"getprop ro.build.version.sdk; getprop ro.product.cpu.abi"
+		).decode("utf-8", errors="replace").replace("\r", "").splitlines()
+		if not info or not info[0].startswith("uid="):
+			logger.warning("ADB root: unknown | Device information unavailable. Using standard capture.")
 			return False
 
-		if not self.adb_output("shell", "id").startswith(b"uid=0("):
+		identity, model, android, api, abi = (info + ["unknown"] * 4)[:5]
+		root = identity.startswith("uid=0(")
+		logger.info(f"Device: {model} | Android {android} (API {api}) | ABI: {abi} | ADB root: {'yes' if root else 'no'}")
+		if not root or model != "MT-700A":
+			return False
+
+		clang = Path(os.getenv("ProgramFiles", "C:/Program Files")) / "LLVM" / "bin" / "clang.exe"
+		if not clang.is_file():
+			logger.info("LLVM unavailable. Using standard capture.")
 			return False
 
 		with tempfile.TemporaryDirectory() as directory:
@@ -156,7 +169,6 @@ class Capture:
 			try:
 				self.adb_output("push", str(binary), remote)
 				self.adb_output("shell", "chmod", "700", remote)
-				logger.info("Using compressed framebuffer capture")
 				self.stream(remote, compressed=True)
 
 			finally:
@@ -173,6 +185,7 @@ class Capture:
 
 		pending = bytearray()
 		trailing = b""
+		resolution = None
 		try:
 			stdout = process.stdout
 			if not isinstance(stdout, io.BufferedReader):
@@ -213,6 +226,11 @@ class Capture:
 						if len(pixels) != width * height * 4:
 							raise RuntimeError("Incomplete frame")
 
+					if resolution != (width, height):
+						resolution = (width, height)
+						mode = "compressed framebuffer (BGRA, zlib)" if compressed else "screencap (RGBA)"
+						logger.info(f"Capture: {mode} | Resolution: {width}x{height}")
+
 					rgb = bytearray(width * height * 3)
 					for channel in range(3):
 						offset = 2 - channel if compressed else channel
@@ -236,7 +254,6 @@ class Capture:
 			logger.warning(f"Framebuffer unavailable: {e}")
 
 		if not self.stop.is_set():
-			logger.info("Using screencap")
 			self.stream("while true; do screencap || break; done", compressed=False)
 
 	def receive(self):
@@ -507,7 +524,8 @@ class Controls:
 			except (OSError, RuntimeError, subprocess.TimeoutExpired):
 				logger.warning("Touch detection failed, using standard ADB input")
 
-			logger.info("Native touch enabled" if self.device else "Using standard ADB input")
+			touch = f"native ({self.device}), long press, live drag" if self.device else "standard ADB, swipe on release"
+			logger.info(f"Input: {touch} | Features: tap, scroll, ASCII keyboard, paste, navigation and volume keys")
 			command = self.commands.get()
 			while command is not None and not self.closed.is_set():
 				command = self.dispatch(command)
@@ -546,11 +564,52 @@ class Streaming:
 
 	adb: list[str]
 	capture: Capture
+	started_at: float
+	first_frame_at: float
+	last_frame_at: float
+	reported_at: float
+	displayed: int
+	changed: int
+	reported_frames: int
+	reported_changes: int
+	last_frame: bytes | None
 
 	def __init__(self, adb: Path, serial: str | None = None):
 		target = ["-s", serial] if serial else ["-d"]
 		self.adb = [str(adb), *target]
 		self.capture = Capture(self.adb)
+		self.started_at = 0.0
+		self.first_frame_at = 0.0
+		self.last_frame_at = 0.0
+		self.reported_at = 0.0
+		self.displayed = 0
+		self.changed = 0
+		self.reported_frames = 0
+		self.reported_changes = 0
+		self.last_frame = None
+
+	def record_frame(self, frame: bytes):
+		now = time.monotonic()
+		self.last_frame_at = now
+		self.displayed += 1
+		if frame != self.last_frame:
+			self.changed += 1
+			self.last_frame = frame
+
+		if self.displayed == 1:
+			self.first_frame_at = self.reported_at = now
+			self.reported_frames = self.reported_changes = 1
+			logger.info(f"First frame displayed after {now - self.started_at:.2f}s")
+			return
+
+		elapsed = now - self.reported_at
+		if elapsed >= STATS_INTERVAL_SECS:
+			fps = (self.displayed - self.reported_frames) / elapsed
+			updates = (self.changed - self.reported_changes) / elapsed
+			logger.info(f"Display: {fps:.1f} FPS | Image changes: {updates:.1f}/s | Frames: {self.displayed}")
+			self.reported_at = now
+			self.reported_frames = self.displayed
+			self.reported_changes = self.changed
 
 	def display(self, window: tk.Tk, screen: ScreenLabel):
 		try:
@@ -566,12 +625,15 @@ class Streaming:
 
 		screen.image = tk.PhotoImage(data=frame, format="PPM")
 		screen.configure(image=screen.image)
+		self.record_frame(frame)
 		window.after(REFRESH_MS, self.display, window, screen)
 
 	def run(self):
 		"Run the viewer synchronously until the window closes."
 
-		logger.info("Starting USB screen streaming")
+		self.started_at = time.monotonic()
+		target = "USB device (-d)" if self.adb[1] == "-d" else "explicit serial (-s)"
+		logger.info(f"Connection: ADB shell | Target: {target} | Display refresh interval: {REFRESH_MS} ms")
 
 		window = tk.Tk()
 		window.title("Android < 4.4 | USB")
@@ -587,4 +649,8 @@ class Streaming:
 		finally:
 			controls.close()
 			self.capture.close()
-			logger.info("USB screen streaming stopped")
+			now = time.monotonic()
+			duration = now - self.started_at
+			elapsed = self.last_frame_at - self.first_frame_at
+			fps = (self.displayed - 1) / elapsed if elapsed > 0 else 0.0
+			logger.info(f"Session: {duration:.1f}s | Frames: {self.displayed} | Changed frames: {self.changed} | Average: {fps:.1f} FPS")
