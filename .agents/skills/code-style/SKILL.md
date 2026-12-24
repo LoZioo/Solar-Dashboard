@@ -31,7 +31,7 @@ Keep data retrieval separate from display formatting. Preserve zero readings and
 
 Use Python for local tools in `tools/`. Write any log files under the repository's `logs/` directory. Resolve paths from `__file__` with `pathlib.Path` so tools work from any working directory.
 
-- Start with one blank line. Use tabs for indentation and double quotes for strings. Reserve single quotes for individual characters such as `'w'`. Use f-strings for interpolation.
+- Start each module with its English docstring on the first line. Use tabs for indentation and double quotes for strings. Reserve single quotes for individual characters such as `'w'`. Use f-strings for interpolation.
 - Use only the sections the file needs. Order imports as `Imports` for standard and third-party libraries, `Local imports` for project modules, and `Module imports` for relative imports. Group related module imports and keep `from` imports together.
 - Follow imports with `Constants`, `Types`, `Local variables`, `Functions`, `Classes`, and `App` as applicable. Use the same banner for each section, followed by a blank line.
 
@@ -46,12 +46,12 @@ def format_power(watts: int) -> str:
 - Use `UPPER_SNAKE_CASE` without a leading underscore for constants such as `REFRESH_MS`. Use lowercase `snake_case` without leading underscores for all variables and functions, including module variables and internal functions. Examples include `frames`, `stop`, and `format_power`. Use `PascalCase` for classes, `@final` for classes closed to extension, and `snake_case_t` for type aliases.
 - Annotate parameters and returned values in new or modified functions. Omit `-> None` for implicit returns. Use `X | None` for optional types and built-in generics such as `list[str]` and `dict[str, int]`.
 - Prefer single-line signatures. For multiline methods keep `self` on the first line, indent one parameter per line with a tab, and align the closing parenthesis with `def`. Wrap long calls with one argument per line. Separate logical blocks with empty lines, including a blank line before `except` and `finally`.
-- Use brief English `#` comments and triple-quoted English docstrings for longer descriptions. Reserve `# !!!` for explicit user requests.
+- Document only modules, classes, and public APIs. Use double quotes for one-line docstrings, such as `"Expose the shared logger."`. Start every `__init__.py` with a one-line module docstring before imports. Use triple double quotes for multiline docstrings in the typed Google format from VS Code autoDocstring (`njpwerner.autodocstring`). Start with a short English summary, then a blank line and only the applicable sections in this order: `Args:`, `Raises:`, `Yields:` or `Returns:`. Indent entries with a tab. Use `name (type): Description.` for arguments and `type: Description.` for return values. Include defaults for optional arguments. Keep section banners and reserve `# !!!` for explicit user requests.
 - Catch exceptions at the boundary that handles them. Log the error and use a bare `raise` when the caller needs to handle it. Use `except Exception as e:` for a general handler.
 
-- When importing symbols from one module, list types first, then functions, variables, and constants. Declare typed instance attributes above the methods in the same order as their assignments in the constructor.
+- Within each import section, order imported symbols by type aliases, classes, functions, constants, and variables. Declare typed instance attributes above the methods in the same order as their assignments in the constructor.
 - Leave a blank line after a docstring unless the entire remaining body is a single simple statement on one line.
-- In entry scripts, use `from log import init_logger` under `Local imports`. Configure the shared logger in `App` with `init_logger(name, level, log_file)` and define `main() -> int`. Use `logger.exception` inside exception handlers. Quote paths with double quotes in interpolated log and error messages.
+- Keep synchronous modules in `tools/modules/` and export their public interface from `__init__.py`. Use relative imports between modules. In `__init__.py`, re-export symbols directly with a trailing `# type: ignore` and preserve the logger export exactly as `from .logger import logger, init_logger # type: ignore`. Import the shared logger with `from ..log import logger` in a module. In entry scripts, use `from modules.log import init_logger, logger` under `Local imports`. Configure the shared logger in `App` with `init_logger(logger.name, level, log_file)` and define `main() -> int`. Write all log messages and logged exception messages in English. Use `logger.exception` inside exception handlers. Quote paths with double quotes in interpolated log and error messages.
 
 ## Home Assistant configuration
 

@@ -1,12 +1,28 @@
+"Display the tablet screen and forward mouse and keyboard events over ADB."
 
 # Imports
 # --------------------------------------------------------------------- #
 
-import logging, queue, re, shlex, subprocess, threading
+import queue, re, shlex, subprocess, threading
 import tkinter as tk
+
+from pathlib import Path
+from typing import final
+
+# Local imports
+# --------------------------------------------------------------------- #
+
+from ..log import logger
+
+# Module imports
+# --------------------------------------------------------------------- #
+
+from .capture import Capture
 
 # Constants
 # --------------------------------------------------------------------- #
+
+REFRESH_MS = 25
 
 KEY_CODES = {
 	"Escape": 4, "F1": 3, "F2": 82, "F3": 187, "F4": 84,
@@ -25,10 +41,22 @@ command_t = touch_t | str | int | None
 # Classes
 # --------------------------------------------------------------------- #
 
+class ScreenLabel(tk.Label):
+	"Keep the displayed Tkinter image alive between refreshes."
+
+	image: tk.PhotoImage
+
+@final
 class Controls:
+	"""Send viewer input to Android in the order it arrives.
+
+	Native touch uses the sensor orientation and requires a verified controller.
+	Other devices receive taps and swipes through ADB. The worker batches text,
+	coalesces consecutive pointer movements and never replays timed-out commands.
+	"""
+
 	screen: tk.Label
 	adb: list[str]
-	logger: logging.Logger
 	commands: queue.Queue[command_t]
 	worker: threading.Thread
 	pressed: bool
@@ -37,10 +65,9 @@ class Controls:
 	start: tuple[int, int] | None
 	closed: threading.Event
 
-	def __init__(self, screen: tk.Label, adb: list[str], logger: logging.Logger):
+	def __init__(self, screen: tk.Label, adb: list[str]):
 		self.screen = screen
 		self.adb = adb
-		self.logger = logger
 		self.commands = queue.Queue()
 		self.worker = threading.Thread(target=self.run, daemon=True)
 		self.pressed = False
@@ -75,7 +102,6 @@ class Controls:
 		return result.stdout.strip()
 
 	def detect_touch(self) -> str | None:
-		# Only use raw events for the verified multitouch protocol and axis ranges.
 		if not self.shell("id").startswith("uid=0("):
 			return None
 
@@ -153,7 +179,7 @@ class Controls:
 
 	def write(self, text: str):
 		if not text.isascii():
-			self.logger.warning("Android input supports ASCII text only")
+			logger.warning("Android input supports ASCII text only")
 			self.screen.bell()
 			return
 
@@ -165,19 +191,16 @@ class Controls:
 				self.commands.put(character)
 
 	def send_text(self, text: str):
-		# Android 4.2 expands %s to a space. Keep literal percent signs separate.
 		for part in re.findall(r"[^%*]+|[%*]", text):
 			if part == "*":
 				self.shell("input keyevent 17")
 			else:
-				# Older Android versions inject each character as a separate key event.
 				self.shell("input text " + shlex.quote(part.replace(" ", "%s")), timeout=15)
 
 	def raw_touch(self, action: str, x: int, y: int):
 		if self.orientation is None:
 			return
 
-		# SurfaceOrientation is relative to the touch sensor, not the LCD panel.
 		raw_x, raw_y = ((x, y), (799 - y, x), (799 - x, 479 - y), (y, 479 - x))[self.orientation]
 		events = []
 		if action == "down":
@@ -232,7 +255,6 @@ class Controls:
 			self.orientation = None
 
 	def dispatch(self, command: touch_t | str | int) -> command_t:
-		# Batch typed characters and skip stale motion events, preserving key and button order.
 		while isinstance(command, str) or (isinstance(command, tuple) and command[0] == "move"):
 			try:
 				next_command = self.commands.get(timeout=0.04 if isinstance(command, str) else 0)
@@ -265,11 +287,10 @@ class Controls:
 				self.touch(command)
 
 		except (OSError, RuntimeError, subprocess.TimeoutExpired) as e:
-			# A timed-out command may have partially succeeded. Never replay it.
 			if isinstance(e, subprocess.TimeoutExpired):
-				self.logger.warning(f"ADB input timed out after {e.timeout}s. Continuing with the next command.")
+				logger.warning(f"ADB input timed out after {e.timeout}s. Continuing with the next command.")
 			else:
-				self.logger.error(f"ADB input failed: {type(e).__name__}. Continuing with the next command.")
+				logger.error(f"ADB input failed: {type(e).__name__}. Continuing with the next command.")
 
 			self.release_touch()
 
@@ -279,15 +300,15 @@ class Controls:
 				self.device = self.detect_touch()
 
 			except (OSError, RuntimeError, subprocess.TimeoutExpired):
-				self.logger.warning("Touch detection failed, using standard ADB input")
+				logger.warning("Touch detection failed, using standard ADB input")
 
-			self.logger.info("Native touch enabled" if self.device else "Using standard ADB input")
+			logger.info("Native touch enabled" if self.device else "Using standard ADB input")
 			command = self.commands.get()
 			while command is not None and not self.closed.is_set():
 				command = self.dispatch(command)
 
 		except Exception:
-			self.logger.exception("Remote input failed")
+			logger.exception("Remote input failed")
 
 		finally:
 			self.release_touch()
@@ -298,7 +319,7 @@ class Controls:
 				self.raw_touch("cancel", 0, 0)
 
 		except (OSError, RuntimeError, subprocess.TimeoutExpired):
-			self.logger.warning("Could not confirm touch release")
+			logger.warning("Could not confirm touch release")
 
 		finally:
 			self.start = None
@@ -308,3 +329,57 @@ class Controls:
 		self.closed.set()
 		self.commands.put(None)
 		self.worker.join(timeout=2)
+
+@final
+class Streaming:
+	"""View and control an Android tablet over USB.
+
+	Args:
+		adb (Path): Path to the ADB executable.
+		serial (str | None, optional): Device serial number. Defaults to None to select the USB device.
+	"""
+
+	adb: list[str]
+	capture: Capture
+
+	def __init__(self, adb: Path, serial: str | None = None):
+		target = ["-s", serial] if serial else ["-d"]
+		self.adb = [str(adb), *target]
+		self.capture = Capture(self.adb)
+
+	def display(self, window: tk.Tk, screen: ScreenLabel):
+		try:
+			frame = self.capture.frames.get_nowait()
+
+		except queue.Empty:
+			window.after(REFRESH_MS, self.display, window, screen)
+			return
+
+		if isinstance(frame, str):
+			screen.configure(text=frame, image="")
+			return
+
+		screen.image = tk.PhotoImage(data=frame, format="PPM")
+		screen.configure(image=screen.image)
+		window.after(REFRESH_MS, self.display, window, screen)
+
+	def run(self):
+		"Run the viewer synchronously until the window closes."
+
+		logger.info("Starting USB screen streaming")
+
+		window = tk.Tk()
+		window.title("Android < 4.4 | USB")
+		screen = ScreenLabel(window, text="Connessione ADB...", borderwidth=0)
+		screen.pack()
+		controls = Controls(screen, self.adb)
+
+		self.capture.worker.start()
+		try:
+			window.after(REFRESH_MS, self.display, window, screen)
+			window.mainloop()
+
+		finally:
+			controls.close()
+			self.capture.close()
+			logger.info("USB screen streaming stopped")

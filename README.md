@@ -35,6 +35,8 @@ python .\tools\streaming_android_pre_4.4.py
 
 Close the window to stop streaming. The viewer logs startup, shutdown, and errors in the terminal and in `logs/streaming_android_pre_4.4.log`.
 
+On the rooted Miia MT-700A, the viewer can use LLVM for Windows with ARM support and LLD to compile a temporary capture program. It reads the active framebuffer and compresses the image before sending it over USB. The viewer checks for `clang.exe` under `%ProgramFiles%\LLVM\bin` and falls back to `screencap` if fast capture is unavailable.
+
 ## Remote controls
 
 Use the mouse and keyboard in the viewer window. Click a text field on the tablet before typing.

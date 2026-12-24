@@ -1,3 +1,4 @@
+"Configure console and file logging for local tools."
 
 # Imports
 # --------------------------------------------------------------------- #
@@ -5,11 +6,29 @@
 import logging
 from pathlib import Path
 
+# Singleton
+# --------------------------------------------------------------------- #
+
+logger = logging.getLogger("streaming")
+
 # Logger
 # --------------------------------------------------------------------- #
 
 def init_logger(logger_name: str, log_level: int | str, log_file: Path | None = None) -> logging.Logger:
+	"""Configure a named logger with colored console output and optional plain-text file output.
+
+	Args:
+		logger_name (str): Name of the logger to configure.
+		log_level (int | str): Minimum severity to record.
+		log_file (Path | None, optional): File to append log records to. Defaults to None.
+
+	Returns:
+		logging.Logger: The configured logger with its previous handlers replaced.
+	"""
+
 	class AppColorFormatter(logging.Formatter):
+		"Format console messages with a color for each severity level."
+
 		BLUE = "\033[34m"
 		GREEN = "\033[32m"
 		YELLOW = "\033[33m"

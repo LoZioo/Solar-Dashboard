@@ -17,8 +17,11 @@ Realizzare una dashboard semplice per consultare i dati dell'impianto fotovoltai
 
 - Usa la libreria standard. Se serve una dipendenza Python esterna, chiedi prima all'utente di predisporre un ambiente virtuale e attendi la sua conferma prima di installarla.
 - Tieni gli strumenti locali in `tools/` e gli eventuali log in `logs/`. Per le modifiche Python applica la skill [code-style](.agents/skills/code-style/SKILL.md).
-- Per gli script usa `from log import init_logger` e configura il logger nella sezione `App`. Usa `main() -> int` come punto di ingresso e registra gli errori con `logger.exception`.
-- Inizia il file con una riga vuota, indenta con tab e separa le sezioni con i banner della skill. Usa commenti e docstring in inglese, virgolette doppie per le stringhe, singole per i caratteri e f-string per l'interpolazione.
+- Tieni i moduli sincroni in `tools/modules/` ed esporta l'interfaccia pubblica da `__init__.py`. Negli script usa `from modules.log import init_logger, logger` e configura il logger nella sezione `App`. Nei moduli usa `from ..log import logger`. Usa `main() -> int` come punto di ingresso e registra gli errori con `logger.exception`.
+- In ogni sezione ordina gli import per tipi, classi, funzioni, costanti e variabili. Negli `__init__.py` usa import relativi diretti con `# type: ignore` a fine riga. Per il logger mantieni esattamente `from .logger import logger, init_logger # type: ignore`.
+- Documenta in inglese solo moduli, classi e API pubbliche. Ogni `__init__.py` deve iniziare alla prima riga con una descrizione del modulo tra virgolette doppie, ad esempio `"Expose the shared logger."`.
+- Per le descrizioni su una riga usa `"Testo."`. Per quelle su più righe usa `"""` e il formato Google con tipi di autoDocstring. Inserisci solo le sezioni pertinenti tra `Args:`, `Raises:`, `Returns:` e `Yields:`.
+- Indenta con tab e separa le sezioni con i banner della skill. Usa l'inglese per i messaggi di log e delle eccezioni registrate. Usa virgolette doppie per le stringhe, singole per i caratteri e f-string per l'interpolazione.
 - Usa `UPPER_SNAKE_CASE` per le costanti e `snake_case` minuscolo per variabili e funzioni, sempre senza underscore iniziali. Raggruppa le funzioni nella sezione `Functions`. Tipizza i parametri e i valori restituiti, omettendo `-> None` per i ritorni impliciti. Riserva `# !!!` alle richieste esplicite dell'utente.
 
 ## Tablet di riferimento
@@ -36,6 +39,6 @@ Per vedere e controllare lo schermo via USB, esegui `python .\tools\streaming_an
 
 I comandi sono descritti nel [README](README.md). Sul Miia verifica clic, trascinamento, digitazione e rilascio del contatto alla chiusura della finestra. Per il touch nativo controlla il dispositivo di input e l'orientamento prima di inviare eventi. Usa i comandi ADB standard per gli altri tablet.
 
-Lo streaming è destinato ai tablet con Android precedente alla 4.4. Sul Miia con Android 4.2.2 la shell ADB aggiunge due caratteri CR per ogni LF e `screencap` restituisce pixel RGBA. Verifica queste due condizioni prima di usare lo strumento su altri dispositivi.
+Il modulo `tools/modules/streaming_android_pre_4_4/` espone `Streaming.run()`, che blocca fino alla chiusura della finestra. Sul Miia con root e LLVM per Windows usa un eseguibile ARM temporaneo che legge il framebuffer e comprime i fotogrammi. In alternativa usa `screencap`. Sul Miia la shell ADB aggiunge due caratteri CR per ogni LF e `screencap` restituisce pixel RGBA. Verifica queste due condizioni prima di usare lo strumento su altri dispositivi.
 
 Quando sarà disponibile l'interfaccia, verifica sul Miia MT-700A il layout in verticale e in orizzontale e l'uso tramite tocco. Registra il nome e la versione del browser usato per la prova. Per le modifiche all'integrazione, verifica anche la disconnessione e il ripristino del collegamento.
