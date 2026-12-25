@@ -9,15 +9,26 @@
 
 	// Placeholder readings until Home Assistant is connected.
 	// gridW is positive when importing, batteryW is positive when discharging.
-	var SAMPLE_READINGS = {
-		solarW: 0,
-		loadW: 340,
-		gridW: -18,
-		batteryW: 358,
-		batteryPercent: 49
+	// Open the page with ?demo=2 or ?demo=3 to see the other examples.
+	var DEMOS = {
+		// Night: the battery feeds the house.
+		"1": { solarW: 0, loadW: 340, gridW: -18, batteryW: 358, batteryPercent: 49 },
+		// Sunny: the panels feed the house, the battery and the grid.
+		"2": { solarW: 2600, loadW: 500, gridW: -900, batteryW: -1200, batteryPercent: 72 },
+		// Cloudy: the battery and the grid help the panels.
+		"3": { solarW: 600, loadW: 1400, gridW: 500, batteryW: 300, batteryPercent: 35 }
 	};
 
+	var demo = /[?&]demo=([123])/.exec(window.location.search);
+	var SAMPLE_READINGS = DEMOS[demo ? demo[1] : "1"];
+
 	var MISSING = "\u2014";
+
+	// Pixels and milliseconds between two frames of the cable animation.
+	var PULSE_STEP = 3;
+	var PULSE_INTERVAL = 50;
+
+	var travelled = 0;
 	var LANGUAGE_KEY = "language";
 
 	var TEXTS = {
@@ -101,17 +112,65 @@
 		return watts > 0 ? positive : negative;
 	}
 
-	function setFlow(id, watts) {
+	// The sign of the watts gives the direction of the moving segments.
+	// A warm flow is drawn in orange.
+	function setFlow(id, watts, warm) {
 		var active = hasValue(watts) && Math.round(watts) !== 0;
+		var flow = byId(id);
 
-		byId(id).style.display = active ? "block" : "none";
+		flow.style.display = active ? "block" : "none";
+		flow.setAttribute("class", warm ? "flow warm" : "flow");
+		flow.querySelector(".pulse").setAttribute("data-direction", watts < 0 ? "-1" : "1");
+	}
+
+	function movePulses() {
+		var pulses = document.querySelectorAll(".pulse");
+		var period;
+		var direction;
+		var i;
+
+		travelled += PULSE_STEP;
+
+		for (i = 0; i < pulses.length; i++) {
+			period = Number(pulses[i].getAttribute("data-period"));
+			direction = Number(pulses[i].getAttribute("data-direction"));
+			pulses[i].setAttribute("stroke-dashoffset", -direction * (travelled % period));
+		}
 	}
 
 	function showState(id, key) {
 		var element = byId(id);
+		// Badges keep their arrow: the text goes in a child element.
+		var label = byId(id + "-text") || element;
 
-		element.textContent = TEXTS[language][key];
+		label.textContent = TEXTS[language][key];
 		element.className = "state " + key;
+	}
+
+	// Horizontal connector ends stay at the same distance from the value text.
+	// The other ends are fixed points of the scene.
+	function layoutLinks() {
+		var GAP = 8;
+		var SOLAR_END = 324;
+		var GRID_START = 610;
+		var BATTERY_END = 304;
+
+		function valueLeft(id) {
+			var value = byId(id);
+
+			return value.offsetParent.offsetLeft + value.offsetLeft;
+		}
+
+		function place(selector, left, right) {
+			var link = document.querySelector(selector);
+
+			link.style.left = left + "px";
+			link.style.width = Math.max(0, right - left - 4) + "px";
+		}
+
+		place(".link-solar", valueLeft("solar-value") + byId("solar-value").offsetWidth + GAP, SOLAR_END);
+		place(".link-grid", GRID_START, valueLeft("grid-value") - GAP);
+		place(".link-battery", valueLeft("battery-value") + byId("battery-value").offsetWidth + GAP, BATTERY_END);
 	}
 
 	function render(readings) {
@@ -129,9 +188,11 @@
 		byId("battery-fill").style.width = (hasValue(percent) ? Math.max(0, Math.min(100, percent)) : 0) + "%";
 
 		setFlow("solar-flow", readings.solarW);
-		setFlow("load-flow", readings.loadW);
-		setFlow("grid-flow", readings.gridW);
-		setFlow("battery-flow", readings.batteryW);
+		setFlow("load-flow", readings.loadW, readings.solarW < readings.loadW);
+		// The grid path goes from the inverter to the pole, which is exporting.
+		setFlow("grid-flow", -readings.gridW, readings.gridW > 0);
+		setFlow("battery-flow", readings.batteryW, readings.batteryW > 0);
+		layoutLinks();
 	}
 
 	function translate() {
@@ -142,10 +203,15 @@
 			elements[i].textContent = TEXTS[language][elements[i].getAttribute("data-text")];
 		}
 
-		// The button shows the language it switches to.
-		byId("language-flag").src = language === "it" ? "images/flag-gb.svg" : "images/flag-it.svg";
+		// The flag shows the current language; the label names the one it switches to.
+		byId("language-flag").src = language === "it" ? "images/flag-it.svg" : "images/flag-gb.svg";
 		byId("language-button").setAttribute("aria-label", language === "it" ? "English" : "Italiano");
-		byId("status-text").textContent = TEXTS[language].sample;
+
+		// The status badge is commented out in the page for now.
+		if (byId("status-text")) {
+			byId("status-text").textContent = TEXTS[language].sample;
+		}
+
 		document.documentElement.lang = language;
 		render(SAMPLE_READINGS);
 	}
@@ -161,4 +227,5 @@
 	}, false);
 
 	translate();
+	window.setInterval(movePulses, PULSE_INTERVAL);
 }());

@@ -3,7 +3,7 @@
 <head>
 	<!--
 		Solar Dashboard runs on ES5 and later.
-		Minimum target: stock browser on Android 4.2.2 (WebKit 534.30), landscape, 800 x 380.
+		Minimum target: stock browser on Android 4.2.2 (WebKit 534.30), landscape, 800 x 480.
 	-->
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -12,18 +12,42 @@
 </head>
 <body>
 	<main class="dashboard">
-		<!-- Scene: house and devices, with one overlay for each active power line. -->
-		<img class="scene" src="images/house.svg" width="800" height="380" alt="">
-		<img class="scene flow" id="solar-flow" src="images/flow-solar.svg" width="800" height="380" alt="">
-		<img class="scene flow" id="load-flow" src="images/flow-load.svg" width="800" height="380" alt="">
-		<img class="scene flow" id="grid-flow" src="images/flow-grid.svg" width="800" height="380" alt="">
-		<img class="scene flow" id="battery-flow" src="images/flow-battery.svg" width="800" height="380" alt="">
+		<img class="background" src="images/background.svg" width="800" height="480" alt="">
+		<img class="sun" src="images/sun.svg" width="160" height="160" alt="">
 
+		<!-- Scene: house and devices. Each active cable is a track with moving segments. -->
+		<img class="scene" src="images/house.svg" width="800" height="380" alt="">
+		<svg class="scene" xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
+			<g class="flow" id="solar-flow">
+				<path class="track" d="M302 154 V231"/>
+				<path class="pulse" d="M302 154 V231" stroke-dasharray="12 38" data-period="50"/>
+			</g>
+			<g class="flow" id="load-flow">
+				<path class="track" d="M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396"/>
+				<path class="pulse" d="M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396" stroke-dasharray="12 38" data-period="50"/>
+			</g>
+			<g class="flow" id="grid-flow">
+				<path class="track" d="M323 258 H334 Q346 258 346 270 V356 Q346 368 358 368 H600 Q612 368 612 356 V334"/>
+				<path class="pulse" d="M323 258 H334 Q346 258 346 270 V356 Q346 368 358 368 H600 Q612 368 612 356 V334" stroke-dasharray="12 38" data-period="50"/>
+			</g>
+			<g class="flow" id="battery-flow">
+				<path class="track" d="M302 283 V271"/>
+				<path class="pulse" d="M302 283 V271" stroke-dasharray="12 38" data-period="50"/>
+			</g>
+		</svg>
+
+		<span class="link-load"></span>
+		<span class="link-battery"></span>
+		<span class="link-solar"></span>
+		<span class="link-grid"></span>
+
+		<!-- Status badge, hidden for now.
 		<p class="status"><span class="dot"></span><span id="status-text">Caricamento</span></p>
+		-->
 
 		<section class="reading reading-solar">
 			<h2 class="label">
-				<img src="images/icon-solar.svg" width="24" height="24" alt="">
+				<img src="images/icon-solar.svg" width="20" height="20" alt="">
 				<span data-text="solar">Solare</span>
 			</h2>
 			<p class="value" id="solar-value">&#8212;</p>
@@ -31,7 +55,7 @@
 
 		<section class="reading reading-load">
 			<h2 class="label">
-				<img src="images/icon-load.svg" width="24" height="24" alt="">
+				<img src="images/icon-load.svg" width="20" height="20" alt="">
 				<span data-text="load">Consumo</span>
 			</h2>
 			<p class="value" id="load-value">&#8212;</p>
@@ -39,7 +63,7 @@
 
 		<section class="reading reading-grid">
 			<h2 class="label">
-				<img src="images/icon-grid.svg" width="24" height="24" alt="">
+				<img src="images/icon-grid.svg" width="20" height="20" alt="">
 				<span data-text="grid">Rete</span>
 			</h2>
 			<p class="value" id="grid-value">&#8212;</p>
@@ -52,14 +76,16 @@
 				<span class="battery-gauge">
 					<span class="battery-fill" id="battery-fill"></span>
 					<span class="battery-level" id="battery-level">&#8212;</span>
-				</span>
+				</span><span class="battery-pole"></span>
 			</h2>
 			<p class="value" id="battery-value">&#8212;</p>
-			<p class="state" id="battery-state"></p>
+			<p class="state" id="battery-state"><span class="arrow"></span><span id="battery-state-text"></span></p>
 		</section>
 
+		<!-- The flag on the garage roof switches language. -->
+		<button type="button" class="language-button" id="language-button" aria-label="English"><img id="language-flag" src="images/flag-it.svg" width="42" height="28" alt=""></button>
+
 		<div class="actions">
-			<button type="button" class="action-button language-button" id="language-button" aria-label="English"><img id="language-flag" src="images/flag-gb.svg" width="36" height="24" alt=""></button>
 			<button type="button" class="action-button" id="refresh-button" data-text="refresh">Aggiorna</button>
 		</div>
 	</main>

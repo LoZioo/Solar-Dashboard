@@ -24,8 +24,7 @@
 	</defs>
 
 	<!-- Ground -->
-	<ellipse cx="410" cy="338" rx="212" ry="7" fill="#e9ebef"/>
-	<path fill="none" stroke="#dfe3e8" stroke-width="2" stroke-linecap="round" d="M170 334 H624"/>
+	<ellipse cx="410" cy="338" rx="212" ry="7" fill="#3f7a4a" fill-opacity="0.15"/>
 
 	<!-- Utility pole -->
 	<path fill="#c3c9d3" d="M609 92 H614 L616 334 H607 Z"/>
@@ -72,6 +71,10 @@
 	<path fill="#f8f9fb" d="M482 266 H558 V334 H482 Z"/>
 	<path fill="none" stroke="#d5d9e0" stroke-width="1.5" d="M482 280 H558 M482 294 H558 M482 308 H558 M482 322 H558"/>
 
+	<!-- Flagpole on the garage roof, the flag is a button in the page -->
+	<path fill="none" stroke="#8a93a3" stroke-width="3" d="M520 224 V183"/>
+	<circle cx="520" cy="182" r="3" fill="#8a93a3"/>
+
 	<!-- Plants -->
 	<path fill="#8fcf9a" d="M578 334 Q576 320 586 320 Q590 310 598 318 Q606 320 602 334 Z"/>
 	<path fill="#6dbb7c" d="M590 334 Q590 324 598 325 Q605 327 603 334 Z"/>
@@ -91,5 +94,5 @@
 	<path fill="#4a5568" d="M284 332 H290 V335 H284 Z M314 332 H320 V335 H314 Z"/>
 
 	<!-- Idle power lines, under the active overlays -->
-	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="butt" d="M150 112 H230 Q240 112 248 117 L270 132 M302 154 V231 M400 70 V80 M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396 M323 258 H334 Q346 258 346 270 V338 Q346 350 358 350 H600 Q612 350 612 338 V334 M302 271 V283 M281 310 H214"/>
+	<path fill="none" stroke="#a9b2bf" stroke-width="3" stroke-linejoin="round" stroke-linecap="butt" d="M302 154 V231 M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396 M323 258 H334 Q346 258 346 270 V356 Q346 368 358 368 H600 Q612 368 612 356 V334 M302 271 V283"/>
 </svg>
