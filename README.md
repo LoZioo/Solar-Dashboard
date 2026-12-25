@@ -1,5 +1,7 @@
 # Solar-Dashboard
 
+Davide Scalisi ([LoZioo on GitHub](https://github.com/LoZioo)) vibe-coded this project using agentic AI.
+
 Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard and Home Assistant integration are in development. The connection method and sensor entities are still open.
 
 The repository includes a Windows tool to view and control an Android tablet over USB. The reference device is a Miia MT-700A running Android 4.2.2 with the stock Android browser.
@@ -39,7 +41,7 @@ On the rooted Miia MT-700A, the viewer can use LLVM for Windows with ARM support
 
 ## Remote controls
 
-Use the mouse and keyboard in the viewer window. Click a text field on the tablet before typing.
+Use the mouse and keyboard in the viewer window. Click a text field on the tablet before typing. The menu bar provides the same commands under **Edit**, **Device**, and **Keyboard**. Choose **Info → Controls** for a quick guide or **File → Exit** to close the viewer.
 
 | Input | Android action |
 | --- | --- |
@@ -50,13 +52,26 @@ Use the mouse and keyboard in the viewer window. Click a text field on the table
 | Middle click or `F1` | Home |
 | `F2`, `F3`, `F4` | Menu, recent apps, search |
 | `F5`, `F6`, `F7` | Volume up, volume down, mute |
+| `F8` | Toggle bidirectional clipboard sharing |
 | Arrow keys, `Tab`, `Enter`, `Backspace`, `Delete` | Navigate and edit |
 | Typing or `Ctrl+V` | Send ASCII text |
 
-Use the tablet's on-screen keyboard for accented characters. Native touch requires root access and the supported touch controller. With standard ADB input, the viewer sends taps and swipes when you release the mouse button.
+Native touch requires root access and the supported touch controller. With standard ADB input, the viewer sends taps and swipes when you release the mouse button.
+
+## Shared clipboard
+
+Choose **Edit → Shared clipboard** or press `F8` in the viewer and wait for `Clipboard: ON` in the title bar. Sharing starts off in each session. Enabling it preserves both existing clipboards. New copies of plain text up to 8,192 characters replace the clipboard on the other device. Press `F8` again to stop sharing.
+
+To paste Unicode text from Windows, copy it after enabling sharing, then long-press the Android text field and choose Paste. To copy from Android, select text on the tablet and choose Copy, then paste it in Windows. The viewer's `Ctrl+V` shortcut still sends ASCII keystrokes.
+
+The clipboard bridge supports Android 4.2 (API 17). On the Miia it uses root access through `su` and BusyBox for longer transfers. The viewer logs the direction of each transfer without recording the text.
 
 ## Tablet compatibility
 
 The viewer targets Android versions before 4.4. On the Miia MT-700A, the screen is 800 × 480 pixels in landscape. With the system bar visible, Android gives apps 800 × 432 pixels in landscape and 480 × 752 pixels in portrait. Measure the actual page area in the stock browser before setting the dashboard layout.
 
 On other tablets, check that `screencap` returns RGBA pixels and the ADB shell inserts two carriage returns before each line feed. The viewer relies on both behaviors.
+
+## License
+
+Copyright 2026 Davide Scalisi (LoZioo). Licensed under the [Apache License 2.0](LICENSE).

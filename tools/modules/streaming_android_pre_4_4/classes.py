@@ -1,12 +1,15 @@
 "Display the tablet screen and forward mouse and keyboard events over ADB."
+# Copyright 2026 Davide Scalisi (LoZioo)
 
 # Imports
 # --------------------------------------------------------------------- #
 
-import io, os, queue, re, shlex, struct, subprocess, tempfile, threading, time, zlib
+import ctypes, io, os, queue, re, shlex, struct, subprocess, tempfile, threading, time, zlib
 import tkinter as tk
 
 from pathlib import Path
+from functools import partial
+from tkinter import messagebox
 from typing import final
 
 # Local imports
@@ -19,13 +22,22 @@ from ..log import logger
 
 REFRESH_MS = 25
 STATS_INTERVAL_SECS = 10
-KEY_CODES = {
-	"Escape": 4, "F1": 3, "F2": 82, "F3": 187, "F4": 84,
-	"F5": 24, "F6": 25, "F7": 164,
-	"Up": 19, "Down": 20, "Left": 21, "Right": 22,
-	"Return": 66, "KP_Enter": 66, "Tab": 61, "BackSpace": 67,
-	"Delete": 112, "Home": 122, "End": 123, "Prior": 92, "Next": 93
+CLIPBOARD_LIMIT = 8192
+CLIPBOARD_POLL_MS = 200
+CLIPBOARD_POLL_SECS = 0.75
+DEVICE_KEYS = {
+	"Escape": ("Back", 4), "F1": ("Home", 3), "F2": ("Menu", 82),
+	"F3": ("Recent apps", 187), "F4": ("Search", 84),
+	"F5": ("Volume up", 24), "F6": ("Volume down", 25), "F7": ("Mute", 164)
 }
+KEYBOARD_KEYS = {
+	"Up": ("Up", 19), "Down": ("Down", 20), "Left": ("Left", 21), "Right": ("Right", 22),
+	"Return": ("Enter", 66), "Tab": ("Tab", 61), "BackSpace": ("Backspace", 67),
+	"Delete": ("Delete", 112), "Home": ("Home", 122), "End": ("End", 123),
+	"Prior": ("Page up", 92), "Next": ("Page down", 93)
+}
+KEY_CODES = {key: code for key, (_, code) in (DEVICE_KEYS | KEYBOARD_KEYS).items()}
+KEY_CODES["KP_Enter"] = KEY_CODES["Return"]
 
 CAPTURE_SOURCE = """
 typedef unsigned int u32;
@@ -302,8 +314,8 @@ class Controls:
 		screen.bind("<B1-Motion>", self.move)
 		screen.bind("<ButtonRelease-1>", self.release)
 		screen.bind("<FocusOut>", self.release)
-		screen.bind("<Button-3>", lambda event: self.commands.put(4))
-		screen.bind("<Button-2>", lambda event: self.commands.put(3))
+		screen.bind("<Button-3>", lambda event: self.commands.put(KEY_CODES["Escape"]))
+		screen.bind("<Button-2>", lambda event: self.commands.put(KEY_CODES["F1"]))
 		screen.bind("<MouseWheel>", self.scroll)
 		screen.bind("<KeyPress>", self.key)
 		screen.focus_set()
@@ -374,30 +386,39 @@ class Controls:
 		self.commands.put(self.point(event, "up"))
 
 	def scroll(self, event: tk.Event):
+		self.scroll_at(event.x, event.y, 1 if event.delta > 0 else -1)
+
+	def scroll_at(self, x: int, y: int, direction: int):
 		if not self.screen.cget("image") or self.pressed:
 			return
 
-		_, x, y, _, height = self.point(event, "scroll")
+		height = self.screen.winfo_height()
+		x = max(0, min(x, self.screen.winfo_width() - 1))
 		distance = height // 4
-		direction = 1 if event.delta > 0 else -1
 		start = max(distance, min(y, height - distance - 1))
 		self.commands.put(("swipe", x, start, x, start + direction * distance))
+
+	def scroll_center(self, direction: int):
+		self.scroll_at(self.screen.winfo_width() // 2, self.screen.winfo_height() // 2, direction)
 
 	def key(self, event: tk.Event) -> str:
 		if event.keysym in KEY_CODES:
 			self.commands.put(KEY_CODES[event.keysym])
 
 		elif int(event.state) & 4 and event.keysym.lower() == "v":
-			try:
-				self.write(self.screen.clipboard_get())
-
-			except tk.TclError:
-				self.screen.bell()
+			self.paste()
 
 		elif event.char and event.char.isprintable():
 			self.write(event.char)
 
 		return "break"
+
+	def paste(self):
+		try:
+			self.write(self.screen.clipboard_get())
+
+		except tk.TclError:
+			self.screen.bell()
 
 	def write(self, text: str):
 		if not text.isascii():
@@ -554,6 +575,259 @@ class Controls:
 		self.worker.join(timeout=2)
 
 @final
+class Clipboard:
+	"""Synchronize plain text between Windows and Android while sharing is enabled.
+
+	Only new copies propagate. Tkinter owns Windows clipboard access on the UI
+	thread. The worker exchanges Android parcels without logging the text.
+	"""
+
+	window: tk.Tk
+	adb: list[str]
+	stop: threading.Event
+	worker: threading.Thread | None
+	outgoing: queue.Queue[str | None]
+	incoming: queue.Queue[str]
+	sequence: int
+	ready: bool
+	title: str
+	enabled: tk.BooleanVar
+	timer: str | None
+	service: str
+	package: str
+
+	def __init__(self, window: tk.Tk, screen: tk.Label, adb: list[str]):
+		self.window = window
+		self.adb = adb
+		self.stop = threading.Event()
+		self.worker = None
+		self.outgoing = queue.Queue()
+		self.incoming = queue.Queue()
+		self.sequence = 0
+		self.ready = False
+		self.title = window.title()
+		self.enabled = tk.BooleanVar(master=window, value=False)
+		self.timer = None
+		self.service = ""
+		self.package = ""
+		screen.bind("<F8>", self.toggle)
+
+	def toggle(self, event: tk.Event | None = None) -> str:
+		if self.worker is not None and not self.stop.is_set():
+			self.close()
+			self.window.title(self.title)
+			return "break"
+
+		if self.worker is not None and self.worker.is_alive():
+			self.enabled.set(False)
+			return "break"
+
+		if self.timer is not None:
+			self.window.after_cancel(self.timer)
+
+		self.stop.clear()
+		self.enabled.set(True)
+		self.ready = False
+		self.outgoing = queue.Queue()
+		self.incoming = queue.Queue()
+		self.sequence = ctypes.windll.user32.GetClipboardSequenceNumber()
+		self.worker = threading.Thread(target=self.run, daemon=True)
+		self.worker.start()
+		self.window.title(f"{self.title} | Clipboard: connecting...")
+		self.timer = self.window.after(CLIPBOARD_POLL_MS, self.poll)
+		return "break"
+
+	def command(self, command: str, payload: bytes | None = None) -> bytes:
+		process = subprocess.Popen(
+			[*self.adb, "shell", command],
+			stdin=subprocess.PIPE if payload else subprocess.DEVNULL,
+			stdout=subprocess.PIPE,
+			stderr=subprocess.PIPE,
+			creationflags=subprocess.CREATE_NO_WINDOW
+		)
+
+		try:
+			if payload:
+				time.sleep(0.15)
+
+			output, errors = process.communicate(payload, timeout=5)
+
+		finally:
+			if process.poll() is None:
+				process.kill()
+				process.wait()
+
+		if process.returncode or errors:
+			raise RuntimeError("Clipboard command failed")
+
+		return output.replace(b"\r", b"")
+
+	def connect(self):
+		if self.command("getprop ro.build.version.sdk").strip() != b"17":
+			raise RuntimeError("Unsupported clipboard protocol")
+
+		self.service = "/system/bin/service call clipboard"
+		self.package = "com.android.shell"
+		if self.command("id").startswith(b"uid=0("):
+			self.service = "su 1000 " + self.service
+			self.package = "android"
+
+	def parcel(self, command: str, payload: bytes | None = None) -> bytes:
+		output = self.command(command, payload)
+		blocks = re.findall(rb"(?:Parcel\(|0x[0-9a-f]{8}:)\s*([0-9a-f]{8}(?: +[0-9a-f]{8}){0,3})", output)
+		data = b"".join(struct.pack("<I", int(word, 16)) for block in blocks for word in block.split())
+		if data[:4] != bytes(4):
+			raise RuntimeError("Clipboard service rejected the request")
+
+		return data[4:]
+
+	def read(self) -> str | None:
+		data = self.parcel(f"{self.service} 2 s16 {self.package}")
+		offset = 0
+
+		def integer() -> int:
+			nonlocal offset
+			value = struct.unpack_from("<i", data, offset)[0]
+			offset += 4
+			return value
+
+		def string() -> str | None:
+			nonlocal offset
+			length = integer()
+			if length == -1:
+				return None
+
+			end = offset + length * 2
+			if length < 0 or data[end:end + 2] != bytes(2):
+				raise ValueError("Invalid clipboard string")
+
+			value = data[offset:end].decode("utf-16-le")
+			offset = (end + 5) & ~3
+			return value
+
+		if integer() != 1 or integer() != 1:
+			return None
+
+		string()
+		if integer() != 1 or string() != "text/plain":
+			return None
+
+		if integer() != 0 or integer() != 1 or integer() != 1:
+			return None
+
+		text = string()
+		if not text or integer() != -1 or integer() != 0 or integer() != 0:
+			return None
+
+		return text
+
+	def write(self, text: str):
+		encoded = text.encode("utf-16-le")
+		padded = encoded + bytes(2)
+		padded += bytes(-len(padded) % 4)
+		words = " ".join(f"i32 {value}" for (value,) in struct.iter_unpack("<i", padded))
+		args = (
+			"1 i32 1 i32 1 s16 Solar i32 1 s16 text/plain i32 0 i32 1 i32 1 "
+			f"i32 {len(encoded) // 2} {words} i32 -1 i32 0 i32 0 s16 {self.package}"
+		)
+
+		if len(args) < 900:
+			self.parcel(f"{self.service} {args}")
+			return
+
+		payload = f"/system/bin/service call clipboard {args}\n".encode("ascii")
+		shell = "su 1000 /system/bin/sh" if self.package == "android" else "/system/bin/sh"
+		self.parcel(f"busybox stty raw -echo; busybox head -c {len(payload)} | {shell}", payload)
+
+	def run(self):
+		try:
+			self.connect()
+			previous = self.read()
+			self.ready = True
+			logger.info("Clipboard sharing enabled (bidirectional plain text)")
+			while not self.stop.is_set():
+				try:
+					text = self.outgoing.get(timeout=CLIPBOARD_POLL_SECS)
+
+				except queue.Empty:
+					current = self.read()
+					if current and current != previous and len(current) <= CLIPBOARD_LIMIT:
+						self.incoming.put(current)
+					elif current and current != previous:
+						logger.warning(f"Clipboard text exceeds {CLIPBOARD_LIMIT} characters")
+
+					previous = current
+					continue
+
+				if text is None or self.stop.is_set():
+					return
+
+				self.write(text)
+				previous = text
+				logger.debug("Clipboard synchronized: Windows to Android")
+
+		except (OSError, RuntimeError, subprocess.SubprocessError, ValueError, struct.error) as e:
+			logger.warning(f"Clipboard sharing unavailable: {type(e).__name__}")
+
+		finally:
+			self.stop.set()
+
+	def poll(self):
+		if self.stop.is_set():
+			self.timer = None
+			self.enabled.set(False)
+			self.window.title(f"{self.title} | Clipboard: unavailable")
+			return
+
+		if self.ready:
+			if self.window.title() != f"{self.title} | Clipboard: ON":
+				self.window.title(f"{self.title} | Clipboard: ON")
+
+			sequence = ctypes.windll.user32.GetClipboardSequenceNumber()
+			if sequence != self.sequence:
+				self.sequence = sequence
+				try:
+					text = self.window.clipboard_get()
+
+				except tk.TclError:
+					text = ""
+
+				if text and len(text) <= CLIPBOARD_LIMIT:
+					self.outgoing.put(text.replace("\r\n", "\n"))
+				elif text:
+					logger.warning(f"Clipboard text exceeds {CLIPBOARD_LIMIT} characters")
+
+			else:
+				try:
+					text = self.incoming.get_nowait()
+
+				except queue.Empty:
+					text = ""
+
+				if text:
+					self.window.clipboard_clear()
+					self.window.clipboard_append(text)
+					self.sequence = ctypes.windll.user32.GetClipboardSequenceNumber()
+					logger.debug("Clipboard synchronized: Android to Windows")
+
+		self.timer = self.window.after(CLIPBOARD_POLL_MS, self.poll)
+
+	def close(self):
+		self.stop.set()
+		self.enabled.set(False)
+		if self.timer is not None:
+			self.window.after_cancel(self.timer)
+			self.timer = None
+
+		if self.worker is not None:
+			self.outgoing.put(None)
+			self.worker.join(timeout=1)
+			if not self.worker.is_alive():
+				self.worker = None
+
+			logger.info("Clipboard sharing disabled")
+
+@final
 class Streaming:
 	"""View and control an Android tablet over USB.
 
@@ -573,6 +847,7 @@ class Streaming:
 	reported_frames: int
 	reported_changes: int
 	last_frame: bytes | None
+	display_timer: str | None
 
 	def __init__(self, adb: Path, serial: str | None = None):
 		target = ["-s", serial] if serial else ["-d"]
@@ -587,6 +862,7 @@ class Streaming:
 		self.reported_frames = 0
 		self.reported_changes = 0
 		self.last_frame = None
+		self.display_timer = None
 
 	def record_frame(self, frame: bytes):
 		now = time.monotonic()
@@ -612,11 +888,12 @@ class Streaming:
 			self.reported_changes = self.changed
 
 	def display(self, window: tk.Tk, screen: ScreenLabel):
+		self.display_timer = None
 		try:
 			frame = self.capture.frames.get_nowait()
 
 		except queue.Empty:
-			window.after(REFRESH_MS, self.display, window, screen)
+			self.display_timer = window.after(REFRESH_MS, self.display, window, screen)
 			return
 
 		if isinstance(frame, str):
@@ -626,7 +903,62 @@ class Streaming:
 		screen.image = tk.PhotoImage(data=frame, format="PPM")
 		screen.configure(image=screen.image)
 		self.record_frame(frame)
-		window.after(REFRESH_MS, self.display, window, screen)
+		self.display_timer = window.after(REFRESH_MS, self.display, window, screen)
+
+	def setup_menu(self, window: tk.Tk, controls: Controls, clipboard: Clipboard):
+		bar = tk.Menu(window, tearoff=False)
+		window.configure(menu=bar)
+
+		file_menu = tk.Menu(bar, tearoff=False)
+		bar.add_cascade(label="File", menu=file_menu, underline=0)
+		file_menu.add_command(label="Exit", accelerator="Alt+F4", command=window.quit)
+
+		edit_menu = tk.Menu(bar, tearoff=False)
+		bar.add_cascade(label="Edit", menu=edit_menu, underline=0)
+		edit_menu.add_command(label="Paste as keystrokes", accelerator="Ctrl+V", command=controls.paste)
+		edit_menu.add_checkbutton(
+			label="Shared clipboard",
+			accelerator="F8",
+			variable=clipboard.enabled,
+			command=clipboard.toggle
+		)
+
+		for title, keys in (("Device", DEVICE_KEYS), ("Keyboard", KEYBOARD_KEYS)):
+			menu = tk.Menu(bar, tearoff=False)
+			bar.add_cascade(label=title, menu=menu, underline=0)
+			for key, (label, code) in keys.items():
+				if key in ("F5", "Return", "Home"):
+					menu.add_separator()
+
+				shortcut = label if keys is KEYBOARD_KEYS else key
+				menu.add_command(label=label, accelerator=shortcut, command=partial(controls.commands.put, code))
+
+			if keys is DEVICE_KEYS:
+				menu.add_separator()
+				menu.add_command(label="Scroll up", command=partial(controls.scroll_center, 1))
+				menu.add_command(label="Scroll down", command=partial(controls.scroll_center, -1))
+
+		info_menu = tk.Menu(bar, tearoff=False)
+		bar.add_cascade(label="Info", menu=info_menu, underline=0)
+		info_menu.add_command(label="Controls", command=partial(
+			messagebox.showinfo,
+			"Controls",
+			"Left click to tap. Hold or drag to use native touch.\n"
+			"Right click to go back. Middle click to go home.\n"
+			"Use the mouse wheel to scroll at the pointer.\n\n"
+			"Ctrl+V sends ASCII text as keystrokes.\n"
+			"F8 toggles shared clipboard access. Copy text after enabling it, "
+			"then use Paste on the tablet for Unicode text.",
+			parent=window
+		))
+		info_menu.add_command(label="About", command=partial(
+			messagebox.showinfo,
+			"About",
+			"Solar-Dashboard USB viewer\nAndroid versions before 4.4\n\n"
+			"Screen streaming and remote control over ADB.\n\n"
+			"Copyright 2026 Davide Scalisi\nGitHub: @LoZioo",
+			parent=window
+		))
 
 	def run(self):
 		"Run the viewer synchronously until the window closes."
@@ -637,18 +969,27 @@ class Streaming:
 
 		window = tk.Tk()
 		window.title("Android < 4.4 | USB")
-		screen = ScreenLabel(window, text="Connessione ADB...", borderwidth=0)
+		window.protocol("WM_DELETE_WINDOW", window.quit)
+		screen = ScreenLabel(window, text="Connecting to ADB...", borderwidth=0)
 		screen.pack()
 		controls = Controls(screen, self.adb)
+		clipboard = Clipboard(window, screen, self.adb)
+		self.setup_menu(window, controls, clipboard)
+		logger.info("Clipboard sharing disabled by default. Press F8 to toggle.")
 
 		self.capture.worker.start()
 		try:
-			window.after(REFRESH_MS, self.display, window, screen)
+			self.display_timer = window.after(REFRESH_MS, self.display, window, screen)
 			window.mainloop()
 
 		finally:
+			if self.display_timer is not None:
+				window.after_cancel(self.display_timer)
+
+			clipboard.close()
 			controls.close()
 			self.capture.close()
+			window.destroy()
 			now = time.monotonic()
 			duration = now - self.started_at
 			elapsed = self.last_frame_at - self.first_frame_at

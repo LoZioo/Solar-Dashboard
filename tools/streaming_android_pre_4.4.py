@@ -1,4 +1,5 @@
 "Start the USB viewer for Android versions before 4.4."
+# Copyright 2026 Davide Scalisi (LoZioo)
 
 # Imports
 # --------------------------------------------------------------------- #
