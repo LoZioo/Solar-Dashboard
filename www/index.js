@@ -49,6 +49,7 @@
 	var chosenSlot = "";
 
 	var MISSING = "\u2014";
+	var shownMinute = -1;
 
 	// Speed of the moving segments, and distance between one and the next, in pixels.
 	var SPEED = 30;
@@ -124,6 +125,21 @@
 
 	function byId(id) {
 		return document.getElementById(id);
+	}
+
+	// Writing the same value again still makes the tablet draw again.
+	function setText(id, text) {
+		var element = byId(id);
+
+		if (element.textContent !== String(text)) {
+			element.textContent = text;
+		}
+	}
+
+	function setAttribute(element, name, value) {
+		if (element.getAttribute(name) !== String(value)) {
+			element.setAttribute(name, value);
+		}
 	}
 
 	function hasValue(value) {
@@ -301,7 +317,7 @@
 		holder = byId(id + "-holder");
 
 		flow.style.display = active ? "block" : "none";
-		flow.setAttribute("class", warm ? "flow warm" : "flow");
+		setAttribute(flow, "class", warm ? "flow warm" : "flow");
 		holder.style.display = active ? "block" : "none";
 		holder.className = warm ? "warm" : "";
 
@@ -315,9 +331,9 @@
 	function showState(id, key) {
 		var element = byId(id);
 		// Badges keep their arrow: the text goes in a child element.
-		var label = byId(id + "-text") || element;
+		var label = byId(id + "-text") ? id + "-text" : id;
 
-		label.textContent = TEXTS[language][key];
+		setText(label, TEXTS[language][key]);
 		element.className = "state " + key;
 	}
 
@@ -339,13 +355,15 @@
 			return valueLeft(id) + byId(id).offsetWidth;
 		}
 
-		byId("links").setAttribute("height", height);
-		byId("link-load").setAttribute("d", "M400 70 V" + (middle - 134));
-		byId("link-solar").setAttribute("d", "M" + (valueRight("solar-value") + GAP) + " 54 H310 Q322 54 322 66 V" +
-			(middle - 121));
-		byId("link-grid").setAttribute("d", "M" + (valueLeft("grid-value") - GAP) + " 52 H624 Q612 52 612 64 V" +
-			(middle - 122));
-		byId("link-battery").setAttribute("d", "M302 " + (middle + 137) + " V" + (bottom - 12) + " Q302 " + bottom +
+		function draw(id, d) {
+			setAttribute(byId(id), "d", d);
+		}
+
+		setAttribute(byId("links"), "height", height);
+		draw("link-load", "M400 70 V" + (middle - 134));
+		draw("link-solar", "M" + (valueRight("solar-value") + GAP) + " 54 H310 Q322 54 322 66 V" + (middle - 121));
+		draw("link-grid", "M" + (valueLeft("grid-value") - GAP) + " 52 H624 Q612 52 612 64 V" + (middle - 122));
+		draw("link-battery", "M302 " + (middle + 137) + " V" + (bottom - 12) + " Q302 " + bottom +
 			" 290 " + bottom + " H" + (valueRight("battery-value") + GAP));
 	}
 
@@ -445,9 +463,7 @@
 		var sun = sunTimes(now);
 		var path;
 
-		if (byId("weather-temperature").textContent !== degrees) {
-			byId("weather-temperature").textContent = degrees;
-		}
+		setText("weather-temperature", degrees);
 
 		if (WEATHER_ICONS.indexOf(condition) < 0) {
 			icon.style.display = "none";
@@ -461,9 +477,7 @@
 		path = "images/weather/" + folder + "/" + (condition === "windy-variant" ? "windy" : condition) + ".svg";
 
 		icon.style.display = "inline";
-		if (icon.getAttribute("src") !== path) {
-			icon.setAttribute("src", path);
-		}
+		setAttribute(icon, "src", path);
 	}
 
 	function applyTheme() {
@@ -500,21 +514,23 @@
 		chosenTheme = name === themeByTime() ? "auto" : name;
 		chosenSlot = "";
 		applyTheme();
+		// The weather icons differ between day and night themes.
+		showWeather();
 		writeTheme(chosenTheme);
 	}
 
 	function render(readings) {
 		var percent = readings.batteryPercent;
 
-		byId("solar-value").textContent = formatPower(readings.solarW);
-		byId("load-value").textContent = formatPower(readings.loadW);
-		byId("grid-value").textContent = formatPower(readings.gridW);
-		byId("battery-value").textContent = formatPower(readings.batteryW);
+		setText("solar-value", formatPower(readings.solarW));
+		setText("load-value", formatPower(readings.loadW));
+		setText("grid-value", formatPower(readings.gridW));
+		setText("battery-value", formatPower(readings.batteryW));
 
 		showState("grid-state", describeFlow(readings.gridW, "importing", "exporting"));
 		showState("battery-state", describeFlow(readings.batteryW, "discharging", "charging"));
 
-		byId("battery-level").textContent = hasValue(percent) ? Math.round(percent) : MISSING;
+		setText("battery-level", hasValue(percent) ? Math.round(percent) : MISSING);
 		byId("battery-fill").style.width = (hasValue(percent) ? Math.max(0, Math.min(100, percent)) : 0) + "%";
 		// A nearly full fill reaches the rounded right side too.
 		byId("battery-fill").style.borderRadius = percent >= 95 ? "5px" : "5px 0 0 5px";
@@ -531,17 +547,24 @@
 		return (number < 10 ? "0" : "") + number;
 	}
 
-	// The page is only touched when the text changes.
 	function showClock() {
 		var now = new Date();
 		var time = twoDigits(now.getHours()) + ":" + twoDigits(now.getMinutes());
 		var date = TEXTS[language].days[now.getDay()] + " " + now.getDate() + " " + TEXTS[language].months[now.getMonth()];
 
-		if (byId("clock-time").textContent !== time) {
-			byId("clock-time").textContent = time;
-		}
-		if (byId("clock-date").textContent !== date) {
-			byId("clock-date").textContent = date;
+		setText("clock-time", time);
+		setText("clock-date", date);
+	}
+
+	// Clock, theme and weather icon can only change when the minute does.
+	function tick() {
+		var minute = new Date().getMinutes();
+
+		if (minute !== shownMinute) {
+			shownMinute = minute;
+			showClock();
+			applyTheme();
+			showWeather();
 		}
 	}
 
@@ -566,7 +589,6 @@
 		byId("refresh-button").setAttribute("aria-label", TEXTS[language].refresh);
 		document.documentElement.lang = language;
 		showClock();
-		showWeather();
 		render(SAMPLE_READINGS);
 	}
 
@@ -594,14 +616,11 @@
 		window.location.reload(true);
 	}, false);
 
-	applyTheme();
+	tick();
 	translate();
 	// The page height changes when the system bar is shown or hidden.
 	window.addEventListener("resize", layoutLinks, false);
-	window.setInterval(applyTheme, 60000);
-	window.setInterval(showClock, 1000);
-	// Follows the theme chosen with the arrows too.
-	window.setInterval(showWeather, 1000);
+	window.setInterval(tick, 1000);
 	// The images of the theme, requested above, are loaded by now.
 	window.addEventListener("load", function () {
 		document.documentElement.className = "";
