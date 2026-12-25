@@ -2,7 +2,7 @@
 
 Davide Scalisi ([LoZioo on GitHub](https://github.com/LoZioo)) vibe-coded this project using agentic AI.
 
-Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard and Home Assistant integration are in development. The connection method and sensor entities are still open. The interface is inspired by the Solplanet app.
+Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard is in development and shows sample readings: the Home Assistant connection is not implemented yet. The interface is inspired by the Solplanet app.
 
 The repository includes a Windows tool to view and control an Android tablet over USB. The reference device is a Miia MT-700A running Android 4.2.2 with the stock Android browser.
 
@@ -44,6 +44,24 @@ python .\tools\streaming_android_pre_4.4.py --help
 Close the window to stop streaming. The viewer writes debug logs to the terminal and to `logs/streaming_android_pre_4.4.log`.
 
 On the rooted Miia MT-700A, the viewer can use LLVM for Windows with ARM support and LLD to compile a temporary capture program. It reads the active framebuffer and compresses the image before sending it over USB. The viewer checks for `clang.exe` under `%ProgramFiles%\LLVM\bin` and falls back to `screencap` if fast capture is unavailable.
+
+## Configure the dashboard
+
+Copy the example file, then edit `www/config.js`. Git ignores it. Without this file the dashboard shows an alert and reloads when you press OK.
+
+```powershell
+Copy-Item .\www\config.example.js .\www\config.js
+```
+
+The following settings work now.
+
+| Key | Values | Effect |
+| --- | --- | --- |
+| `language` | `en`, `it` | Language until someone taps the flag. The tablet remembers that choice. |
+| `theme` | `auto`, `dawn`, `morning`, `day`, `sunset`, `dusk`, `night` | Theme when the page opens. |
+| `autoTheme` | `true`, `false` | Change the theme by itself during the day. With `false`, only the arrows change it. |
+
+The other keys in the example are for the Home Assistant connection, which is not implemented yet. The dashboard still shows sample readings. Do not write a Home Assistant token in `config.js`, because anyone who opens the page can read it.
 
 ## Serve the dashboard
 

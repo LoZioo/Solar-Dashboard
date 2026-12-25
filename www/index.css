@@ -257,12 +257,14 @@ p {
 	display: inline-block;
 	border-top: 7px solid;
 	-webkit-animation: arrow-down 1.8s ease-in-out infinite;
+	animation: arrow-down 1.8s ease-in-out infinite;
 }
 
 .charging .arrow {
 	display: inline-block;
 	border-bottom: 7px solid;
 	-webkit-animation: arrow-up 1.8s ease-in-out infinite;
+	animation: arrow-up 1.8s ease-in-out infinite;
 }
 
 @-webkit-keyframes arrow-down {
@@ -273,6 +275,16 @@ p {
 @-webkit-keyframes arrow-up {
 	0%, 100% { -webkit-transform: translate3d(0, 1px, 0); }
 	50% { -webkit-transform: translate3d(0, -1px, 0); }
+}
+
+@keyframes arrow-down {
+	0%, 100% { transform: translate3d(0, -2px, 0); }
+	50% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes arrow-up {
+	0%, 100% { transform: translate3d(0, 1px, 0); }
+	50% { transform: translate3d(0, -1px, 0); }
 }
 
 .battery-gauge {

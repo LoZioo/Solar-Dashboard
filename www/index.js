@@ -7,6 +7,16 @@
 (function () {
 	"use strict";
 
+	// Set by config.js. Without it the dashboard does not start.
+	var config = window.DASHBOARD_CONFIG;
+
+	if (!config) {
+		window.alert("Configuration not found or not valid. Copy config.example.js to config.js, " +
+			"fill it in, then press OK to reload the page.");
+		window.location.reload(true);
+		return;
+	}
+
 	// Placeholder readings until Home Assistant is connected.
 	// gridW is positive when importing, batteryW is positive when discharging.
 	// Open the page with ?demo=2, 3 or 4 to see the other examples.
@@ -41,7 +51,9 @@
 	// In the order the arrows go through them.
 	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
 	// Theme of a page opened without ?theme=<name>. "auto" follows the time of day.
-	var DEFAULT_THEME = "auto";
+	var DEFAULT_THEME = THEMES.indexOf(config.theme) >= 0 ? config.theme : "auto";
+	// When false the theme only changes with the arrows.
+	var AUTO_THEME = config.autoTheme !== false;
 
 	var theme = "";
 	var chosenTheme = readTheme();
@@ -112,7 +124,7 @@
 			return saved;
 		}
 
-		return "it";
+		return config.language === "it" ? "it" : "en";
 	}
 
 	function saveLanguage() {
@@ -370,7 +382,7 @@
 	function readTheme() {
 		var found = /[?&]theme=([a-z]+)/.exec(window.location.search);
 
-		return found && THEMES.indexOf(found[1]) >= 0 ? found[1] : DEFAULT_THEME;
+		return found && (found[1] === "auto" || THEMES.indexOf(found[1]) >= 0) ? found[1] : DEFAULT_THEME;
 	}
 
 	// Sunrise and sunset in minutes of the local clock (NOAA approximation).
@@ -416,12 +428,12 @@
 		return minutes > sun.sunset && minutes <= sun.sunset + DUSK ? "dusk" : "night";
 	}
 
-	// Write the forced theme in the address, or remove it when name is "auto".
+	// Write the chosen theme in the address, or remove it when it is the default one.
 	function writeTheme(name) {
 		var query = window.location.search.replace(/^\?/, "").replace(/(^|&)theme=[^&]*/g, "").replace(/^&/, "");
 		var address;
 
-		if (name !== "auto") {
+		if (name !== DEFAULT_THEME) {
 			query += (query ? "&" : "") + "theme=" + name;
 		}
 
@@ -437,7 +449,7 @@
 	function endForcedTheme() {
 		var slot;
 
-		if (chosenTheme === "auto") {
+		if (!AUTO_THEME || chosenTheme === "auto") {
 			return;
 		}
 
@@ -511,7 +523,7 @@
 		var index = THEMES.indexOf(theme) + step;
 		var name = THEMES[(index + THEMES.length) % THEMES.length];
 
-		chosenTheme = name === themeByTime() ? "auto" : name;
+		chosenTheme = AUTO_THEME && name === themeByTime() ? "auto" : name;
 		chosenSlot = "";
 		applyTheme();
 		// The weather icons differ between day and night themes.
@@ -615,6 +627,11 @@
 	byId("refresh-button").addEventListener("click", function () {
 		window.location.reload(true);
 	}, false);
+
+	// Without automatic changes, "auto" picks the theme of the time of opening.
+	if (!AUTO_THEME && chosenTheme === "auto") {
+		chosenTheme = themeByTime();
+	}
 
 	tick();
 	translate();
