@@ -23,12 +23,13 @@ def resize(frame: bytes, width: int, height: int) -> bytes:
 	last = -1
 	for y in range(height):
 		start = 3 * source_width * (y * source_height // height)
-		if start != last:
-			row = pixels[start:start + 3 * source_width]
-			scaled = b"".join(row[x:x + 3] for x in columns)
-			last = start
+		if start == last:
+			rows.append(rows[-1])
+			continue
 
-		rows.append(scaled)
+		row = pixels[start:start + 3 * source_width]
+		rows.append(b"".join(row[x:x + 3] for x in columns))
+		last = start
 
 	return f"P6\n{width} {height}\n255\n".encode() + b"".join(rows)
 

@@ -12,7 +12,7 @@ from enum import Enum
 from functools import partial
 from pathlib import Path
 from tkinter import messagebox
-from typing import final
+from typing import IO, final
 
 # Local imports
 # --------------------------------------------------------------------- #
@@ -35,12 +35,14 @@ DEVICE_KEYS = {
 	"F3": ("Recent apps", 187), "F4": ("Search", 84),
 	"F5": ("Volume up", 24), "F6": ("Volume down", 25), "F7": ("Mute", 164)
 }
+
 KEYBOARD_KEYS = {
 	"Up": ("Up", 19), "Down": ("Down", 20), "Left": ("Left", 21), "Right": ("Right", 22),
 	"Return": ("Enter", 66), "Tab": ("Tab", 61), "BackSpace": ("Backspace", 67),
 	"Delete": ("Delete", 112), "Home": ("Home", 122), "End": ("End", 123),
 	"Prior": ("Page up", 92), "Next": ("Page down", 93)
 }
+
 KEY_CODES = {key: code for key, (_, code) in (DEVICE_KEYS | KEYBOARD_KEYS).items()}
 KEY_CODES["KP_Enter"] = KEY_CODES["Return"]
 
@@ -383,6 +385,8 @@ class Keyboard:
 	"Attach an Android hardware keyboard only during remote gestures and shortcuts."
 
 	process: subprocess.Popen[bytes]
+	stdin: IO[bytes]
+	stdout: IO[bytes]
 	attached: bool
 
 	def __init__(self, adb: list[str], remote: str):
@@ -392,6 +396,13 @@ class Keyboard:
 			stdout=subprocess.PIPE,
 			creationflags=subprocess.CREATE_NO_WINDOW
 		)
+		if self.process.stdin is None or self.process.stdout is None:
+			self.process.kill()
+			self.process.wait()
+			raise RuntimeError("Virtual keyboard streams unavailable")
+
+		self.stdin = self.process.stdin
+		self.stdout = self.process.stdout
 		self.attached = False
 		try:
 			self.exchange(b"", b"ready")
@@ -405,10 +416,10 @@ class Keyboard:
 		timer.start()
 		try:
 			if command:
-				self.process.stdin.write(command)
-				self.process.stdin.flush()
+				self.stdin.write(command)
+				self.stdin.flush()
 
-			if self.process.stdout.read(len(expected)) != expected:
+			if self.stdout.read(len(expected)) != expected:
 				raise RuntimeError("Virtual keyboard unavailable")
 
 		finally:
@@ -425,13 +436,13 @@ class Keyboard:
 			self.attached = False
 
 	def close(self):
-		if self.process.stdin.closed:
+		if self.stdin.closed:
 			return
 
 		self.process.kill()
 		self.process.wait()
-		self.process.stdin.close()
-		self.process.stdout.close()
+		self.stdin.close()
+		self.stdout.close()
 
 @final
 class Controls:
@@ -681,22 +692,23 @@ class Controls:
 
 		try:
 			self.keyboard.attach()
-			if shortcut is Shortcut.COPY:
-				selection = re.search(r"mCursorSelStart=(-?\d+) mCursorSelEnd=(-?\d+)", self.shell("dumpsys input_method"))
-				reader = AndroidClipboard(self.adb)
-				reader.connect()
-				previous = reader.read()
+			if shortcut is not Shortcut.COPY:
+				self.keyboard.exchange(shortcut.value.encode("ascii"))
+				return
 
+			selection = re.search(r"mCursorSelStart=(-?\d+) mCursorSelEnd=(-?\d+)", self.shell("dumpsys input_method"))
+			reader = AndroidClipboard(self.adb)
+			reader.connect()
+			previous = reader.read()
 			self.keyboard.exchange(shortcut.value.encode("ascii"))
-			if shortcut is Shortcut.COPY:
-				time.sleep(0.2)
-				text = reader.read()
-				if text == previous and (not selection or selection[1] == selection[2]):
-					logger.debug("No new clipboard content")
-				elif text and len(text) <= self.clipboard_limit:
-					self.copies.put(text)
-				elif text:
-					logger.warning(f"Clipboard text exceeds {self.clipboard_limit} characters")
+			time.sleep(0.2)
+			text = reader.read()
+			if text == previous and (not selection or selection[1] == selection[2]):
+				logger.debug("No new clipboard content")
+			elif text and len(text) <= self.clipboard_limit:
+				self.copies.put(text)
+			elif text:
+				logger.warning(f"Clipboard text exceeds {self.clipboard_limit} characters")
 
 		finally:
 			if self.start is None:
@@ -1228,6 +1240,9 @@ class Streaming:
 
 	def fit(self, window: tk.Tk, screen: ScreenLabel):
 		self.resize_timer = None
+		if self.last_frame is None:
+			return
+
 		width, height = window.winfo_width(), window.winfo_height()
 		source_width, source_height = screen.source
 		if window.state() == "normal" and not window.attributes("-fullscreen"):
