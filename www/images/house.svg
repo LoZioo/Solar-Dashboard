@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
+	<path fill="none" stroke="#dfe3e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M170 334 H624"/>
+	<path fill="none" stroke="#b8bec8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M612 334 V92 M592 104 H632 M596 120 H628"/>
+	<path fill="none" stroke="#cdd2da" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" d="M592 104 Q580 125 552 141 M596 120 Q585 140 564 152"/>
+	<path fill="#f1f2f5" d="M258 160 H542 V334 H258 Z"/>
+	<path fill="#e4e7ec" d="M462 230 H576 V334 H462 Z"/>
+	<path fill="#d5d9e0" d="M228 164 L296 82 H512 L578 164 Z"/>
+	<path fill="#3f5c93" d="M253 152 L302 94 H506 L553 152 Z"/>
+	<path fill="none" stroke="#b9c8e6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M278 123 H530 M353 94 L328 152 M404 94 V152 M455 94 L478 152"/>
+	<path fill="#ffa45c" d="M400 182 H426 V222 H400 Z M466 182 H492 V216 H466 Z"/>
+	<path fill="#ffa45c" d="M392 266 H430 V334 H392 Z"/>
+	<path fill="#f6f7f9" d="M482 264 H558 V334 H482 Z"/>
+	<path fill="none" stroke="#d5d9e0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M482 282 H558 M482 300 H558 M482 318 H558"/>
+	<path fill="#6f8fbe" d="M282 232 H322 V270 H282 Z M282 284 H322 V332 H282 Z"/>
+	<path fill="none" stroke="#ffffff" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M282 296 H322 M282 308 H322 M282 320 H322"/>
+	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M150 112 H240 L282 140 M302 152 V232"/>
+	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M400 74 V82 M322 244 H360 V200 H400"/>
+	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M322 258 H346 V350 H612 V334"/>
+	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M302 270 V284 M282 310 H214"/>
+</svg>

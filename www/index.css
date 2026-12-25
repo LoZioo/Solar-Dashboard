@@ -1,0 +1,193 @@
+/*
+ * CSS constraints of the minimum target, Android 4.2.2 stock browser (WebKit 534.30):
+ * - No flexbox (except the old -webkit-box), grid, calc(), vw or vmin.
+ * - Use -webkit-transform instead of the unprefixed property.
+ * - Unprefixed transition is missing. The -webkit- variant is untested.
+ * - The layout is landscape only, 800 x 380 with the address bar visible.
+ */
+
+html {
+	font-size: 16px;
+}
+
+body {
+	margin: 0;
+	font-family: sans-serif;
+	color: #222630;
+	background: #ffffff;
+}
+
+h2,
+p {
+	margin: 0;
+}
+
+/* Layout: landscape, 800 x 380 */
+
+.dashboard {
+	position: relative;
+	width: 800px;
+	height: 380px;
+	margin: 0 auto;
+	overflow: hidden;
+}
+
+.scene {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+/* Status */
+
+.status {
+	position: absolute;
+	white-space: nowrap;
+	top: 10px;
+	left: 16px;
+	padding: 6px 12px;
+	font-size: 1.125rem;
+	color: #00796b;
+	background: #e0f7f4;
+	border-radius: 8px;
+}
+
+.dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 8px;
+	vertical-align: middle;
+	background: currentColor;
+	border-radius: 4px;
+}
+
+/* Readings */
+
+.reading {
+	position: absolute;
+	width: 180px;
+	white-space: nowrap;
+}
+
+.reading-solar {
+	top: 72px;
+	left: 16px;
+}
+
+.reading-load {
+	top: 8px;
+	left: 300px;
+	width: 200px;
+	text-align: center;
+}
+
+.reading-grid {
+	top: 8px;
+	left: 604px;
+	text-align: right;
+}
+
+.reading-battery {
+	top: 266px;
+	left: 16px;
+}
+
+.label {
+	font-size: 1.25rem;
+	font-weight: normal;
+	line-height: 24px;
+	color: #55555f;
+}
+
+.label img {
+	vertical-align: top;
+}
+
+.value {
+	font-size: 2.25rem;
+	font-weight: bold;
+	line-height: 1.2;
+}
+
+.state {
+	font-size: 1rem;
+	color: #55555f;
+}
+
+.state.discharging {
+	color: #c25e00;
+}
+
+.state.charging {
+	color: #00796b;
+}
+
+.battery-gauge {
+	display: inline-block;
+	position: relative;
+	width: 48px;
+	height: 24px;
+	margin-left: 4px;
+	overflow: hidden;
+	vertical-align: top;
+	text-align: center;
+	background: #d9f5d9;
+	border-radius: 5px;
+}
+
+.battery-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	background: #16d116;
+}
+
+.battery-level {
+	position: relative;
+	font-size: 1.125rem;
+	font-weight: bold;
+	color: #000000;
+}
+
+/* Actions */
+
+.actions {
+	position: fixed;
+	right: 12px;
+	bottom: 12px;
+}
+
+.action-button {
+	display: block;
+	width: 100px;
+	height: 48px;
+	font-size: 1.25rem;
+	font-weight: bold;
+	color: #ffffff;
+	background: #00796b;
+	border: 0;
+	border-radius: 10px;
+}
+
+.language-button {
+	width: 56px;
+	padding: 0;
+	margin: 0 0 8px auto;
+}
+
+.language-button img {
+	vertical-align: middle;
+}
+
+.action-button:active {
+	background: #004d40;
+}
+
+/* Power lines, shown when power is flowing */
+
+.flow {
+	display: none;
+}

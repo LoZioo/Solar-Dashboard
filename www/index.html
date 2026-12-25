@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+	<!--
+		Solar Dashboard runs on ES5 and later.
+		Minimum target: stock browser on Android 4.2.2 (WebKit 534.30), landscape, 800 x 380.
+	-->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Solar Dashboard</title>
+	<link rel="stylesheet" href="index.css">
+</head>
+<body>
+	<main class="dashboard">
+		<!-- Scene: house and devices, with one overlay for each active power line. -->
+		<img class="scene" src="images/house.svg" width="800" height="380" alt="">
+		<img class="scene flow" id="solar-flow" src="images/flow-solar.svg" width="800" height="380" alt="">
+		<img class="scene flow" id="load-flow" src="images/flow-load.svg" width="800" height="380" alt="">
+		<img class="scene flow" id="grid-flow" src="images/flow-grid.svg" width="800" height="380" alt="">
+		<img class="scene flow" id="battery-flow" src="images/flow-battery.svg" width="800" height="380" alt="">
+
+		<p class="status"><span class="dot"></span><span id="status-text">Caricamento</span></p>
+
+		<section class="reading reading-solar">
+			<h2 class="label">
+				<img src="images/icon-solar.svg" width="24" height="24" alt="">
+				<span data-text="solar">Solare</span>
+			</h2>
+			<p class="value" id="solar-value">&#8212;</p>
+		</section>
+
+		<section class="reading reading-load">
+			<h2 class="label">
+				<img src="images/icon-load.svg" width="24" height="24" alt="">
+				<span data-text="load">Consumo</span>
+			</h2>
+			<p class="value" id="load-value">&#8212;</p>
+		</section>
+
+		<section class="reading reading-grid">
+			<h2 class="label">
+				<img src="images/icon-grid.svg" width="24" height="24" alt="">
+				<span data-text="grid">Rete</span>
+			</h2>
+			<p class="value" id="grid-value">&#8212;</p>
+			<p class="state" id="grid-state"></p>
+		</section>
+
+		<section class="reading reading-battery">
+			<h2 class="label">
+				<span data-text="battery">Batteria</span>
+				<span class="battery-gauge">
+					<span class="battery-fill" id="battery-fill"></span>
+					<span class="battery-level" id="battery-level">&#8212;</span>
+				</span>
+			</h2>
+			<p class="value" id="battery-value">&#8212;</p>
+			<p class="state" id="battery-state"></p>
+		</section>
+
+		<div class="actions">
+			<button type="button" class="action-button language-button" id="language-button" aria-label="English"><img id="language-flag" src="images/flag-gb.svg" width="36" height="24" alt=""></button>
+			<button type="button" class="action-button" id="refresh-button" data-text="refresh">Aggiorna</button>
+		</div>
+	</main>
+
+	<script src="index.js"></script>
+</body>
+</html>
