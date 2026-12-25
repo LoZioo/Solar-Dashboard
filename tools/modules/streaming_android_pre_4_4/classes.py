@@ -1408,11 +1408,13 @@ class Streaming:
 			self.original_size(window, controls.screen)
 
 		view_menu.add_checkbutton(label="Fullscreen", accelerator="Ctrl+F", variable=fullscreen, command=toggle_fullscreen)
-		add_action(view_menu, "Original size", original, "Ctrl+0")
+		add_action(view_menu, "Original size", original, "Ctrl+O")
 		controls.screen.bind("<Control-f>", toggle_fullscreen)
 		controls.screen.bind("<F11>", toggle_fullscreen)
-		controls.screen.bind("<Control-0>", lambda event: original())
-		window.bind("<Alt-F4>", lambda event: window.quit())
+		for key in ("o", "O", "0", "KP_0"):
+			controls.screen.bind(f"<Control-{key}>", lambda event: original())
+
+		controls.screen.bind("<Alt-F4>", lambda event: window.quit())
 		window.bind("<Configure>", partial(self.configure, window=window, screen=controls.screen))
 
 		for title, keys in (("Device", DEVICE_KEYS), ("Keyboard", KEYBOARD_KEYS)):
