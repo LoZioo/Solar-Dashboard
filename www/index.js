@@ -9,17 +9,19 @@
 
 	// Placeholder readings until Home Assistant is connected.
 	// gridW is positive when importing, batteryW is positive when discharging.
-	// Open the page with ?demo=2 or ?demo=3 to see the other examples.
+	// Open the page with ?demo=2, 3 or 4 to see the other examples.
 	var DEMOS = {
 		// Night: the battery feeds the house.
 		"1": { solarW: 0, loadW: 340, gridW: -18, batteryW: 358, batteryPercent: 49 },
 		// Sunny: the panels feed the house, the battery and the grid.
 		"2": { solarW: 2600, loadW: 500, gridW: -900, batteryW: -1200, batteryPercent: 72 },
 		// Cloudy: the battery and the grid help the panels.
-		"3": { solarW: 600, loadW: 1400, gridW: 500, batteryW: 300, batteryPercent: 35 }
+		"3": { solarW: 600, loadW: 1400, gridW: 500, batteryW: 300, batteryPercent: 35 },
+		// Full battery, idle.
+		"4": { solarW: 900, loadW: 500, gridW: -400, batteryW: 0, batteryPercent: 100 }
 	};
 
-	var demo = /[?&]demo=([123])/.exec(window.location.search);
+	var demo = /[?&]demo=([1234])/.exec(window.location.search);
 	var SAMPLE_READINGS = DEMOS[demo ? demo[1] : "1"];
 
 	var MISSING = "\u2014";
@@ -33,6 +35,7 @@
 
 	var TEXTS = {
 		en: {
+			systemBar: "System bar",
 			solar: "Solar",
 			load: "Consumption",
 			grid: "Grid",
@@ -47,6 +50,7 @@
 			discharging: "Discharging"
 		},
 		it: {
+			systemBar: "Barra di sistema",
 			solar: "Solare",
 			load: "Consumo",
 			grid: "Rete",
@@ -212,6 +216,7 @@
 			byId("status-text").textContent = TEXTS[language].sample;
 		}
 
+		byId("navbar-button").setAttribute("aria-label", TEXTS[language].systemBar);
 		document.documentElement.lang = language;
 		render(SAMPLE_READINGS);
 	}
@@ -220,6 +225,12 @@
 		language = language === "it" ? "en" : "it";
 		saveLanguage();
 		translate();
+	}, false);
+
+	// The browser cannot control the system bar: tools/navbar-hider/navbar-hider.sh reads these
+	// messages on the tablet. Without the bar the page is the full 480 px high.
+	byId("navbar-button").addEventListener("click", function () {
+		console.log(window.innerHeight >= 460 ? "NAV_BAR_SHOW" : "NAV_BAR_HIDE");
 	}, false);
 
 	byId("refresh-button").addEventListener("click", function () {

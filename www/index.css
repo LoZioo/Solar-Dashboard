@@ -235,6 +235,18 @@ p {
 	border-left: 5px solid transparent;
 }
 
+/* Nothing flows: a still dot takes the place of the arrow. */
+
+.idle .arrow,
+.noData .arrow {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	background: currentColor;
+	border: 0;
+	border-radius: 4px;
+}
+
 .discharging .arrow {
 	display: inline-block;
 	border-top: 7px solid;
@@ -250,7 +262,7 @@ p {
 }
 
 @-webkit-keyframes arrow-down {
-	0%, 100% { -webkit-transform: translateY(-1px); }
+	0%, 100% { -webkit-transform: translateY(-2px); }
 	50% { -webkit-transform: translateY(1px); }
 }
 
@@ -260,7 +272,7 @@ p {
 }
 
 @keyframes arrow-down {
-	0%, 100% { transform: translateY(-1px); }
+	0%, 100% { transform: translateY(-2px); }
 	50% { transform: translateY(1px); }
 }
 
@@ -353,6 +365,16 @@ p {
 
 .language-button:active {
 	opacity: 0.6;
+}
+
+.navbar-button {
+	width: 56px;
+	padding: 0;
+	margin: 0 0 8px auto;
+}
+
+.navbar-button img {
+	vertical-align: middle;
 }
 
 .action-button:active {

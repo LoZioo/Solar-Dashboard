@@ -1,0 +1,2 @@
+# Scripts run by Bash and by the tablet shell need LF line endings.
+*.sh text eol=lf

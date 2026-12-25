@@ -51,6 +51,10 @@ The viewer targets Android versions before 4.4. On the Miia MT-700A, the screen 
 
 On other tablets, check that `screencap` returns RGBA pixels and the ADB shell inserts two carriage returns before each line feed. The viewer relies on both behaviors.
 
+## System bar button
+
+The stock browser cannot hide the Android system bar, so the dashboard button relies on a small script on the tablet. See [navbar-hider](tools/navbar-hider/README.md) to install it.
+
 ## License
 
 Copyright 2026 Davide Scalisi (LoZioo). Licensed under the [Apache License 2.0](LICENSE).
