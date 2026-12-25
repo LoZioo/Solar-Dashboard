@@ -6,6 +6,7 @@ import ctypes, struct
 import tkinter as tk
 
 from ctypes import wintypes
+from pathlib import Path
 
 # Functions
 # --------------------------------------------------------------------- #
@@ -33,14 +34,9 @@ def resize(frame: bytes, width: int, height: int) -> bytes:
 
 	return f"P6\n{width} {height}\n255\n".encode() + b"".join(rows)
 
-def copy_image(window: tk.Tk, frame: bytes, image: tk.PhotoImage):
-	"Publish PNG and a compatible 24-bit bitmap to the Windows clipboard."
+def bitmap_data(frame: bytes, width: int, height: int) -> bytes:
+	"Encode RGB pixels as a bottom-up 24-bit Windows bitmap."
 
-	png = image.tk.call(str(image), "data", "-format", "png")
-	if isinstance(png, str):
-		png = png.encode("latin-1")
-
-	width, height = image.width(), image.height()
 	pixels = frame.split(b"\n", 3)[-1]
 	stride = width * 3
 	padding = bytes(-stride % 4)
@@ -50,6 +46,27 @@ def copy_image(window: tk.Tk, frame: bytes, image: tk.PhotoImage):
 	bgr[2::3] = pixels[0::3]
 	bitmap = struct.pack("<IiiHHIIiiII", 40, width, height, 1, 24, 0, 0, 0, 0, 0, 0)
 	bitmap += b"".join(bgr[i:i + stride] + padding for i in range(len(bgr) - stride, -1, -stride))
+	return bitmap
+
+def save_image(path: Path, frame: bytes, image: tk.PhotoImage):
+	"Save a screenshot using the format specified by its extension."
+
+	format_name = path.suffix.lower()[1:]
+	if format_name == "bmp":
+		bitmap = bitmap_data(frame, image.width(), image.height())
+		header = struct.pack("<2sIHHI", b"BM", 14 + len(bitmap), 0, 0, 54)
+		path.write_bytes(header + bitmap)
+	else:
+		image.write(str(path), format=format_name)
+
+def copy_image(window: tk.Tk, frame: bytes, image: tk.PhotoImage):
+	"Publish PNG and a compatible 24-bit bitmap to the Windows clipboard."
+
+	png = image.tk.call(str(image), "data", "-format", "png")
+	if isinstance(png, str):
+		png = png.encode("latin-1")
+
+	bitmap = bitmap_data(frame, image.width(), image.height())
 
 	user = ctypes.WinDLL("user32", use_last_error=True)
 	memory = ctypes.WinDLL("kernel32", use_last_error=True)

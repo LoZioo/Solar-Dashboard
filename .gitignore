@@ -4,6 +4,7 @@ __pycache__
 out
 tmp
 logs
+screenshots
 platform-tools
 
 *.bak

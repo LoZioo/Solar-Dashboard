@@ -10,19 +10,20 @@ from datetime import datetime
 from enum import Enum
 from functools import partial
 from pathlib import Path
-from tkinter import messagebox
+from tkinter import filedialog, messagebox
 from typing import IO, final
 
 # Local imports
 # --------------------------------------------------------------------- #
 
 from ..log import logger
-from .images import copy_image, resize
+from .images import copy_image, resize, save_image
 
 # Constants
 # --------------------------------------------------------------------- #
 
-SCREENSHOT_DIR = Path(__file__).resolve().parents[3] / "tmp" / "screenshots"
+SCREENSHOT_DIR = Path(__file__).resolve().parents[3] / "screenshots"
+SCREENSHOT_FORMATS = (("PNG", "*.png"), ("BMP", "*.bmp"), ("GIF", "*.gif"), ("PPM", "*.ppm"))
 GITHUB_URL = "https://github.com/LoZioo"
 REFRESH_MS = 25
 STATS_INTERVAL_SECS = 10
@@ -1260,27 +1261,95 @@ class Streaming:
 		logger.debug(f"Viewer size: {width}x{height}")
 		self.draw(screen, self.last_frame)
 
-	def screenshot(self, window: tk.Tk, copy: bool):
-		if not self.last_frame:
+	def screenshot(self, window: tk.Tk, copy: bool, save_as: bool = False):
+		frame = self.last_frame
+		if not frame:
 			window.bell()
 			return
 
 		try:
-			image = tk.PhotoImage(data=self.last_frame, format="PPM")
+			image = tk.PhotoImage(data=frame, format="PPM")
 			if copy:
-				copy_image(window, self.last_frame, image)
+				copy_image(window, frame, image)
 				logger.info("Screenshot copied to Windows clipboard")
 			else:
-				self.screenshot_dir.mkdir(parents=True, exist_ok=True)
-				name = datetime.now().strftime("screen-%Y%m%d-%H%M%S-%f.png")
-				path = self.screenshot_dir / name
-				image.write(str(path), format="png")
+				name = datetime.now().strftime("screen-%Y%m%d-%H%M%S-%f")
+				if save_as:
+					filename = filedialog.asksaveasfilename(
+						parent=window,
+						title="Save screenshot as",
+						initialdir=str(self.screenshot_dir),
+						initialfile=name,
+						defaultextension=".png",
+						filetypes=SCREENSHOT_FORMATS
+					)
+					if not filename:
+						return
+
+					path = Path(filename)
+					if path.suffix.lower() not in (".png", ".bmp", ".gif", ".ppm"):
+						messagebox.showerror("Screenshot", "Choose a PNG, BMP, GIF or PPM file.", parent=window)
+						return
+				else:
+					self.screenshot_dir.mkdir(parents=True, exist_ok=True)
+					path = self.screenshot_dir / f"{name}.png"
+
+				save_image(path, frame, image)
 				logger.info(f'Screenshot saved to "{path}"')
 				messagebox.showinfo("Screenshot", f"Saved to {path}", parent=window)
 
 		except (OSError, tk.TclError):
 			logger.exception("Screenshot failed")
 			messagebox.showerror("Screenshot", "Could not export the screenshot.", parent=window)
+
+	def bind_screenshot_shortcut(self, window: tk.Tk, screen: ScreenLabel, action: Callable[[], None]):
+		# A Windows hotkey can consume C before Tk receives it. Check the chord
+		# only while both modifiers are held and the viewer is in the foreground.
+		user = ctypes.windll.user32
+		checking = False
+		copied = False
+
+		def copy(event: tk.Event | None = None) -> str:
+			nonlocal copied
+			if not copied:
+				copied = True
+				action()
+
+			return "break"
+
+		def reset(event: tk.Event):
+			nonlocal copied
+			copied = False
+
+		def check():
+			nonlocal checking, copied
+			handle = user.GetAncestor(window.winfo_id(), 2)
+			if user.GetForegroundWindow() != handle or not all(
+				user.GetAsyncKeyState(key) & 0x8000 for key in (0x11, 0x10)
+			):
+				checking = copied = False
+				return
+
+			if user.GetAsyncKeyState(0x43) & 0x8000:
+				copy()
+			else:
+				copied = False
+
+			window.after(12, check)
+
+		def start(event: tk.Event):
+			nonlocal checking
+			if not checking:
+				checking = True
+				check()
+
+		for modifier in ("Control_L", "Control_R", "Shift_L", "Shift_R"):
+			screen.bind(f"<KeyPress-{modifier}>", start)
+
+		screen.bind("<Control-Shift-C>", copy)
+		screen.bind("<Control-Shift-c>", copy)
+		screen.bind("<KeyRelease-c>", reset)
+		screen.bind("<KeyRelease-C>", reset)
 
 	def setup_menu(self, window: tk.Tk, controls: Controls, clipboard: Clipboard):
 		def add_action(menu: tk.Menu, label: str, action: Callable[[], object], shortcut: str = ""):
@@ -1298,6 +1367,10 @@ class Streaming:
 		save_screenshot = partial(self.screenshot, window, False)
 		add_action(file_menu, "Save screenshot", save_screenshot, "Ctrl+S")
 		controls.screen.bind("<Control-s>", lambda event: save_screenshot())
+		save_as = partial(self.screenshot, window, False, save_as=True)
+		add_action(file_menu, "Save screenshot as...", save_as, "Ctrl+Shift+S")
+		controls.screen.bind("<Control-Shift-S>", lambda event: save_as())
+		controls.screen.bind("<Control-Shift-s>", lambda event: save_as())
 		file_menu.add_separator()
 		add_action(file_menu, "Exit", window.quit, "Alt+F4")
 
@@ -1309,8 +1382,7 @@ class Streaming:
 		add_action(edit_menu, "Paste as keystrokes", controls.paste, "Ctrl+V")
 		copy_screenshot = partial(self.screenshot, window, True)
 		add_action(edit_menu, "Copy screenshot", copy_screenshot, "Ctrl+Shift+C")
-		controls.screen.bind("<Control-Shift-C>", lambda event: copy_screenshot())
-		controls.screen.bind("<Control-Shift-c>", lambda event: copy_screenshot())
+		self.bind_screenshot_shortcut(window, controls.screen, copy_screenshot)
 		edit_menu.add_separator()
 		edit_menu.add_checkbutton(
 			label="Shared clipboard",
@@ -1360,22 +1432,6 @@ class Streaming:
 
 		info_menu = tk.Menu(bar, tearoff=False)
 		bar.add_cascade(label="Info", menu=info_menu, underline=0)
-		add_action(info_menu, "Controls", partial(
-			messagebox.showinfo,
-			"Controls",
-			"Left click to tap. Drag and release to swipe.\n"
-			"Native touch supports long presses and live dragging.\n"
-			"Right click to go back. Middle click to go home.\n"
-			"Use the mouse wheel to scroll at the pointer.\n\n"
-			"On supported devices, the virtual keyboard hides the on-screen keyboard during remote clicks.\n"
-			"With the virtual keyboard, Ctrl+A selects all and Ctrl+C copies text.\n"
-			"Ctrl+V sends ASCII text as keystrokes.\n"
-			"Ctrl+S saves a PNG. Ctrl+Shift+C copies the image.\n"
-			"Ctrl+F toggles fullscreen. Ctrl+0 restores the original size.\n"
-			"On Android 4.2 (API 17), F8 toggles clipboard sharing. Copy text after enabling it, "
-			"then use Paste on the tablet for Unicode text.",
-			parent=window
-		))
 		add_action(info_menu, "About", partial(
 			messagebox.showinfo,
 			"About",
