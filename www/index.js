@@ -17,6 +17,9 @@
 		return;
 	}
 
+	// The api group will be used by the Home Assistant connection.
+	var settings = config.dashboard || {};
+
 	// Placeholder readings until Home Assistant is connected.
 	// gridW is positive when importing, batteryW is positive when discharging.
 	// Open the page with ?demo=2, 3 or 4 to see the other examples.
@@ -51,9 +54,9 @@
 	// In the order the arrows go through them.
 	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
 	// Theme of a page opened without ?theme=<name>. "auto" follows the time of day.
-	var DEFAULT_THEME = THEMES.indexOf(config.theme) >= 0 ? config.theme : "auto";
+	var DEFAULT_THEME = THEMES.indexOf(settings.theme) >= 0 ? settings.theme : "auto";
 	// When false the theme only changes with the arrows.
-	var AUTO_THEME = config.autoTheme !== false;
+	var AUTO_THEME = settings.autoTheme !== false;
 
 	var theme = "";
 	var chosenTheme = readTheme();
@@ -124,7 +127,7 @@
 			return saved;
 		}
 
-		return config.language === "it" ? "it" : "en";
+		return settings.language === "it" ? "it" : "en";
 	}
 
 	function saveLanguage() {

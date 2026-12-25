@@ -53,7 +53,7 @@ Copy the example file, then edit `www/config.js`. Git ignores it. Without this f
 Copy-Item .\www\config.example.js .\www\config.js
 ```
 
-The following settings work now.
+The settings are in two groups, `api` and `dashboard`. The following `dashboard` settings work now.
 
 | Key | Values | Effect |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ The following settings work now.
 | `theme` | `auto`, `dawn`, `morning`, `day`, `sunset`, `dusk`, `night` | Theme when the page opens. |
 | `autoTheme` | `true`, `false` | Change the theme by itself during the day. With `false`, only the arrows change it. |
 
-The other keys in the example are for the Home Assistant connection, which is not implemented yet. The dashboard still shows sample readings. Do not write a Home Assistant token in `config.js`, because anyone who opens the page can read it.
+The `api` group is for the Home Assistant connection, which is not implemented yet. The dashboard still shows sample readings. Do not write a Home Assistant token in `config.js`, because anyone who opens the page can read it.
 
 ## Serve the dashboard
 
