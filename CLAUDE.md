@@ -17,7 +17,7 @@ Realizzare una dashboard semplice per consultare i dati dell'impianto fotovoltai
 
 - Ometti le intestazioni di copyright. Nei file `__init__.py` scrivi la descrizione del modulo sulla prima riga. Negli altri file Python lascia la prima riga vuota e scrivi `# Imports` sulla seconda.
 - Usa la libreria standard. Se serve una dipendenza Python esterna, chiedi prima all'utente di predisporre un ambiente virtuale e attendi la sua conferma prima di installarla.
-- Tieni gli strumenti locali in `tools/` e gli eventuali log in `logs/`. Per le modifiche Python applica la skill [code-style](.agents/skills/code-style/SKILL.md).
+- Tieni gli strumenti locali in `tools/` e gli eventuali log in `logs/`. Per le modifiche Python applica la skill [code-style](.claude/skills/code-style/SKILL.md).
 - Tieni i moduli sincroni in `tools/modules/` ed esporta l'interfaccia pubblica da `__init__.py`. Negli script usa `from modules.log import init_logger, logger` e configura il logger nella sezione `App`. Nei moduli usa `from ..log import logger`. Usa `main() -> int` come punto di ingresso e registra gli errori con `logger.exception`.
 - In ogni sezione ordina gli import per tipi, classi, funzioni, costanti e variabili. Negli `__init__.py` scrivi gli eventuali import relativi diretti dalla seconda riga, senza righe vuote o banner tra la descrizione e gli import. Chiudi ogni import con `# type: ignore`. Per il logger mantieni esattamente `from .logger import logger, init_logger # type: ignore`.
 - Documenta in inglese solo moduli, classi e API pubbliche. Ogni `__init__.py` deve iniziare alla prima riga con una descrizione del modulo tra virgolette doppie, ad esempio `"Expose the shared logger."`.
