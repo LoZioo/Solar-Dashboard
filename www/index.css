@@ -128,6 +128,47 @@ p {
 	left: 16px;
 }
 
+/* Bottom center: the time above the date and the weather. */
+.reading-clock {
+	bottom: 7px;
+	left: 300px;
+	width: 200px;
+	text-align: center;
+}
+
+.reading-clock .label {
+	font-size: 1.25rem;
+	line-height: 22px;
+}
+
+.weather {
+	margin-left: 12px;
+}
+
+.weather img {
+	margin: -3px 4px 0 0;
+	vertical-align: middle;
+}
+
+.reading-clock .value {
+	margin: 0 auto;
+	font-size: 3.25rem;
+	line-height: 52px;
+}
+
+/* With the system bar visible there is less room under the cables. */
+@media (max-height: 460px) {
+	.reading-clock .label {
+		font-size: 1.0625rem;
+		line-height: 18px;
+	}
+
+	.reading-clock .value {
+		font-size: 2.75rem;
+		line-height: 44px;
+	}
+}
+
 .label {
 	font-size: 1.0625rem;
 	font-weight: normal;
@@ -364,12 +405,12 @@ p {
 	opacity: 0.6;
 }
 
-/* System bar button: the icon alone, bottom center, with a full size touch area. */
+/* System bar button: the icon alone, left of the refresh button, with a full size touch area. */
 
 .navbar-button {
 	position: absolute;
 	bottom: 4px;
-	left: 372px;
+	right: 72px;
 	width: 56px;
 	height: 48px;
 	padding: 0;

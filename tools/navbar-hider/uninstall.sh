@@ -11,6 +11,9 @@ trap 'rm -rf "$work"; system_read_only' EXIT
 
 if file_exists "$SCRIPT_PATH"; then
 	device "/system/bin/sh $SCRIPT_PATH stop"
+	device "/system/bin/sh $SCRIPT_PATH show"
+else
+	device "am startservice -n com.android.systemui/.SystemUIService" >/dev/null
 fi
 
 system_writable
@@ -28,7 +31,5 @@ fi
 if file_exists "$SCRIPT_PATH"; then
 	device "rm $SCRIPT_PATH"
 fi
-
-device "am startservice -n com.android.systemui/.SystemUIService" >/dev/null
 
 echo "Uninstalled. The system bar is visible."

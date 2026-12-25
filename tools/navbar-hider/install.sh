@@ -30,7 +30,7 @@ read_boot_script "$work/boot.sh"
 push_file "$work/boot.sh" "$BOOT_PATH"
 
 # The script assumes that the bar is visible when it starts.
-device "am startservice -n com.android.systemui/.SystemUIService" >/dev/null
+device "/system/bin/sh $SCRIPT_PATH show"
 device "/system/bin/sh $SCRIPT_PATH </dev/null >/dev/null 2>&1 &"
 sleep 2
 file_exists /data/local/navbar-hider.pid || fail "installed, but the listener did not start"

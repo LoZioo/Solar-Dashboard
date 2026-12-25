@@ -12,17 +12,22 @@
 	// Open the page with ?demo=2, 3 or 4 to see the other examples.
 	var DEMOS = {
 		// Night: the battery feeds the house.
-		"1": { solarW: 0, loadW: 340, gridW: -18, batteryW: 358, batteryPercent: 49 },
+		"1": { solarW: 0, loadW: 340, gridW: -18, batteryW: 358, batteryPercent: 49, weather: { condition: "partlycloudy", temperature: 10 } },
 		// Sunny: the panels feed the house, the battery and the grid.
-		"2": { solarW: 2600, loadW: 500, gridW: -900, batteryW: -1200, batteryPercent: 72 },
+		"2": { solarW: 2600, loadW: 500, gridW: -900, batteryW: -1200, batteryPercent: 72, weather: { condition: "sunny", temperature: 14 } },
 		// Cloudy: the battery and the grid help the panels.
-		"3": { solarW: 600, loadW: 1400, gridW: 500, batteryW: 300, batteryPercent: 35 },
+		"3": { solarW: 600, loadW: 1400, gridW: 500, batteryW: 300, batteryPercent: 35, weather: { condition: "rainy", temperature: 8 } },
 		// Full battery, idle.
-		"4": { solarW: 900, loadW: 500, gridW: -400, batteryW: 0, batteryPercent: 100 }
+		"4": { solarW: 900, loadW: 500, gridW: -400, batteryW: 0, batteryPercent: 100, weather: { condition: "cloudy", temperature: 6 } }
 	};
 
 	var demo = /[?&]demo=([1234])/.exec(window.location.search);
 	var SAMPLE_READINGS = DEMOS[demo ? demo[1] : "1"];
+	// Temporary, to look at the icons: ?weather=<condition>.
+	var forcedWeather = /[?&]weather=([a-z-]+)/.exec(window.location.search);
+	// Weather states of Home Assistant, each with its icon.
+	var WEATHER_ICONS = ["sunny", "clear-night", "partlycloudy", "cloudy", "fog", "rainy", "pouring", "snowy",
+		"snowy-rainy", "hail", "lightning", "lightning-rainy", "windy", "windy-variant", "exceptional"];
 
 	// Sunrise and sunset are computed from the date and the time zone of the device.
 	// The time zone gives an approximate longitude. Latitude is central Italy.
@@ -68,7 +73,9 @@
 			importing: "Importing",
 			exporting: "Exporting",
 			charging: "Charging",
-			discharging: "Discharging"
+			discharging: "Discharging",
+			days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+			months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 		},
 		it: {
 			systemBar: "Barra di sistema",
@@ -83,7 +90,9 @@
 			importing: "Prelievo",
 			exporting: "Immissione",
 			charging: "In carica",
-			discharging: "In scarica"
+			discharging: "In scarica",
+			days: ["dom", "lun", "mar", "mer", "gio", "ven", "sab"],
+			months: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
 		}
 	};
 
@@ -424,6 +433,39 @@
 		}
 	}
 
+	// Temperature and icon next to the date.
+	function showWeather() {
+		var weather = SAMPLE_READINGS.weather || {};
+		var condition = forcedWeather ? forcedWeather[1] : weather.condition;
+		var degrees = hasValue(weather.temperature) ? Math.round(weather.temperature) + "\u00b0" : MISSING + "\u00b0";
+		var icon = byId("weather-icon");
+		var folder = document.body.className.indexOf("theme-night") >= 0 ? "night" : "day";
+		var now = new Date();
+		var minutes = now.getHours() * 60 + now.getMinutes();
+		var sun = sunTimes(now);
+		var path;
+
+		if (byId("weather-temperature").textContent !== degrees) {
+			byId("weather-temperature").textContent = degrees;
+		}
+
+		if (WEATHER_ICONS.indexOf(condition) < 0) {
+			icon.style.display = "none";
+			return;
+		}
+
+		// Home Assistant has one state for partly cloudy, by day and by night.
+		if (condition === "partlycloudy" && (minutes < sun.sunrise || minutes > sun.sunset)) {
+			condition = "partlycloudy-moon";
+		}
+		path = "images/weather/" + folder + "/" + (condition === "windy-variant" ? "windy" : condition) + ".svg";
+
+		icon.style.display = "inline";
+		if (icon.getAttribute("src") !== path) {
+			icon.setAttribute("src", path);
+		}
+	}
+
 	function applyTheme() {
 		var icons = ["solar", "load", "grid", "navbar", "refresh", "arrow-left", "arrow-right"];
 		var next;
@@ -441,11 +483,11 @@
 
 		theme = next;
 		document.body.className = "theme-" + theme + (theme === "dusk" ? " theme-night" : "");
-		byId("background").src = "images/background" + (theme === "day" ? "" : "-" + theme) + ".svg";
-		byId("house").src = "images/house" + (dark ? "-night" : "") + ".svg";
+		byId("background").src = "images/scene/background" + (theme === "day" ? "" : "-" + theme) + ".svg";
+		byId("house").src = "images/scene/house" + (dark ? "-night" : "") + ".svg";
 
 		for (i = 0; i < icons.length; i++) {
-			byId("icon-" + icons[i]).src = "images/icon-" + icons[i] + (dark ? "-night" : "") + ".svg";
+			byId("icon-" + icons[i]).src = "images/icons/" + icons[i] + (dark ? "-night" : "") + ".svg";
 		}
 	}
 
@@ -485,6 +527,24 @@
 		layoutLinks();
 	}
 
+	function twoDigits(number) {
+		return (number < 10 ? "0" : "") + number;
+	}
+
+	// The page is only touched when the text changes.
+	function showClock() {
+		var now = new Date();
+		var time = twoDigits(now.getHours()) + ":" + twoDigits(now.getMinutes());
+		var date = TEXTS[language].days[now.getDay()] + " " + now.getDate() + " " + TEXTS[language].months[now.getMonth()];
+
+		if (byId("clock-time").textContent !== time) {
+			byId("clock-time").textContent = time;
+		}
+		if (byId("clock-date").textContent !== date) {
+			byId("clock-date").textContent = date;
+		}
+	}
+
 	function translate() {
 		var elements = document.querySelectorAll("[data-text]");
 		var i;
@@ -494,7 +554,7 @@
 		}
 
 		// The flag shows the current language; the label names the one it switches to.
-		byId("language-flag").src = language === "it" ? "images/flag-it.svg" : "images/flag-gb.svg";
+		byId("language-flag").src = language === "it" ? "images/flags/it.svg" : "images/flags/gb.svg";
 		byId("language-button").setAttribute("aria-label", language === "it" ? "English" : "Italiano");
 
 		// The status badge is commented out in the page for now.
@@ -505,6 +565,8 @@
 		byId("navbar-button").setAttribute("aria-label", TEXTS[language].systemBar);
 		byId("refresh-button").setAttribute("aria-label", TEXTS[language].refresh);
 		document.documentElement.lang = language;
+		showClock();
+		showWeather();
 		render(SAMPLE_READINGS);
 	}
 
@@ -517,7 +579,7 @@
 	// The browser cannot control the system bar: tools/navbar-hider/navbar-hider.sh reads this
 	// message on the tablet and remembers whether the bar is hidden.
 	byId("navbar-button").addEventListener("click", function () {
-		console.log("NAV_BAR_TOGGLE");
+		console.log("NAVBAR_HIDE");
 	}, false);
 
 	byId("previous-theme").addEventListener("click", function () {
@@ -537,6 +599,9 @@
 	// The page height changes when the system bar is shown or hidden.
 	window.addEventListener("resize", layoutLinks, false);
 	window.setInterval(applyTheme, 60000);
+	window.setInterval(showClock, 1000);
+	// Follows the theme chosen with the arrows too.
+	window.setInterval(showWeather, 1000);
 	// The images of the theme, requested above, are loaded by now.
 	window.addEventListener("load", function () {
 		document.documentElement.className = "";

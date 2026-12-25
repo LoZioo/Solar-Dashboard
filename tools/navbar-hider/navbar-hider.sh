@@ -1,15 +1,30 @@
 #!/system/bin/sh
 # Runs on the tablet as root. Shows or hides the system bar each time the
-# dashboard writes NAV_BAR_TOGGLE to the browser console.
+# dashboard writes NAVBAR_HIDE to the browser console.
 #
-# Usage: navbar-hider.sh [stop]
+# Usage: navbar-hider.sh [show|stop]
 
 PID_FILE="${NAV_BAR_PID_FILE:-/data/local/navbar-hider.pid}"
 # This file exists while the bar is hidden.
 HIDDEN_FILE="$PID_FILE.hidden"
 
+# The system bar of this firmware shows its menu key (three dots) only after some
+# events that a restart does not bring back. A configuration change is one of them:
+# make the screen one pixel taller and put it back.
+restore_menu_key() {
+	size=$(dumpsys window </dev/null | grep 'init=')
+	size=${size#*init=}
+	size=${size%% *}
+	[ -n "$size" ] || return 0
+	am display-size "${size%x*}x$((${size#*x} + 1))" </dev/null >/dev/null 2>&1
+	am display-size reset </dev/null >/dev/null 2>&1
+}
+
 show_bar() {
 	am startservice -n com.android.systemui/.SystemUIService </dev/null >/dev/null 2>&1
+	# The new bar needs a moment before it can take the change.
+	sleep 4
+	restore_menu_key
 }
 
 hide_bar() {
@@ -48,6 +63,12 @@ if [ "$1" = "stop" ]; then
 	exit 0
 fi
 
+if [ "$1" = "show" ]; then
+	show_bar
+	[ -f "$HIDDEN_FILE" ] && rm "$HIDDEN_FILE"
+	exit 0
+fi
+
 # Keep running when the ADB shell that started the script closes.
 trap '' HUP
 
@@ -62,7 +83,7 @@ while true; do
 
 	logcat -s browser | while read -r line; do
 		case "$line" in
-			*NAV_BAR_TOGGLE*) toggle_bar ;;
+			*NAVBAR_HIDE*) toggle_bar ;;
 		esac
 	done
 

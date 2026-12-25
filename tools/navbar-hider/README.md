@@ -8,9 +8,11 @@ The button and the installer were tested on the tablet on 2026-12-25, including 
 
 ## How it works
 
-1. The dashboard button writes `NAV_BAR_TOGGLE` to the browser console.
+1. The dashboard button writes `NAVBAR_HIDE` to the browser console.
 2. The stock browser copies console messages to the Android log with the `browser` tag.
 3. `navbar-hider.sh` runs on the tablet as root, reads that log, and hides or shows the bar. It remembers which of the two it did last.
+
+Showing the bar restarts the Android system UI. On the Miia firmware the new bar lacks the menu key (three dots), so the script then makes the screen one pixel taller and resets it, which brings the key back. This takes a few seconds. It also clears any screen size set with `am display-size`.
 
 The script assumes the bar is visible when it starts. If you show or hide the bar in another way, press the button twice to bring them back in step.
 
@@ -42,7 +44,7 @@ The installer changes two things in `/system`:
 2. With the bar hidden, check that touch still works.
 3. Reboot the tablet and press the button again.
 
-If nothing happens, watch the log while you press the button. A line with `NAV_BAR_TOGGLE` should appear.
+If nothing happens, watch the log while you press the button. A line with `NAVBAR_HIDE` should appear.
 
 ```bash
 ./platform-tools/adb.exe logcat -s browser
@@ -63,7 +65,7 @@ This stops the script, removes it and its boot block, and shows the system bar. 
 While the bar is hidden there are no Back and Home buttons. If the dashboard is not available, show the bar from the PC.
 
 ```bash
-./platform-tools/adb.exe shell am startservice -n com.android.systemui/.SystemUIService
+./platform-tools/adb.exe shell /system/bin/sh /system/xbin/navbar-hider.sh show
 ```
 
 Any page open in the stock browser can send the message. It can only show or hide the bar.
