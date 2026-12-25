@@ -42,12 +42,6 @@ p {
 	margin-top: -240px;
 }
 
-.sun {
-	position: absolute;
-	top: 0;
-	left: 0;
-}
-
 .scene {
 	position: absolute;
 	top: 50%;
@@ -364,6 +358,35 @@ p {
 }
 
 .language-button:active {
+	opacity: 0.6;
+}
+
+/* Arrows on the two sides of the screen to go through the themes. */
+
+.theme-button {
+	position: absolute;
+	top: 50%;
+	width: 44px;
+	height: 72px;
+	margin-top: -36px;
+	padding: 0;
+	background: transparent;
+	border: 0;
+}
+
+#previous-theme {
+	left: 0;
+}
+
+#next-theme {
+	right: 0;
+}
+
+.theme-button img {
+	vertical-align: middle;
+}
+
+.theme-button:active {
 	opacity: 0.6;
 }
 

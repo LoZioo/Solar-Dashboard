@@ -8,9 +8,11 @@ The button and the scripts have not been tested on the tablet yet.
 
 ## How it works
 
-1. The dashboard button writes `NAV_BAR_HIDE` or `NAV_BAR_SHOW` to the browser console. It picks the message from the page height.
+1. The dashboard button writes `NAV_BAR_TOGGLE` to the browser console.
 2. The stock browser copies console messages to the Android log with the `browser` tag.
-3. `navbar-hider.sh` runs on the tablet as root, reads that log, and hides or shows the bar.
+3. `navbar-hider.sh` runs on the tablet as root, reads that log, and hides or shows the bar. It remembers which of the two it did last.
+
+The script assumes the bar is visible when it starts. If you show or hide the bar in another way, press the button twice to bring them back in step.
 
 ## Requirements
 
@@ -40,7 +42,7 @@ The installer changes two things in `/system`:
 2. With the bar hidden, check that touch still works.
 3. Reboot the tablet and press the button again.
 
-If nothing happens, watch the log while you press the button. A line with `NAV_BAR_HIDE` or `NAV_BAR_SHOW` should appear.
+If nothing happens, watch the log while you press the button. A line with `NAV_BAR_TOGGLE` should appear.
 
 ```bash
 ./platform-tools/adb.exe logcat -s browser
@@ -64,4 +66,4 @@ While the bar is hidden there are no Back and Home buttons. If the dashboard is 
 ./platform-tools/adb.exe shell am startservice -n com.android.systemui/.SystemUIService
 ```
 
-Any page open in the stock browser can send the two messages. They can only show or hide the bar.
+Any page open in the stock browser can send the message. It can only show or hide the bar.

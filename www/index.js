@@ -24,24 +24,29 @@
 	var demo = /[?&]demo=([1234])/.exec(window.location.search);
 	var SAMPLE_READINGS = DEMOS[demo ? demo[1] : "1"];
 
-	// Provisional times of day, until they come from Home Assistant (sun.sun).
-	var SUNRISE = 7 * 60 + 30;
-	var SUNSET = 16 * 60 + 45;
+	// Sunrise and sunset are computed from the date and the time zone of the device.
+	// The time zone gives an approximate longitude. Latitude is central Italy.
+	var LATITUDE = 42;
 	// Dawn and sunset last this long before and after those times, in minutes.
 	var TWILIGHT = 45;
 	// Minutes after sunrise at which the morning ends, and after sunset at which
 	// the night starts.
 	var MORNING = 210;
 	var DUSK = 90;
-	// Open the page with ?tema=<name> to force a theme.
-	var THEMES = { alba: "dawn", mattina: "morning", giorno: "day", tramonto: "sunset", crepuscolo: "dusk", notte: "night" };
+	// In the order the arrows go through them.
+	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
+	// Theme of a page opened without ?theme=<name>. "auto" follows the time of day.
+	var DEFAULT_THEME = "auto";
 
 	var theme = "";
+	var chosenTheme = readTheme();
+	// Time slot in which a forced theme was chosen: it lasts until the next one.
+	var chosenSlot = "";
 
 	var MISSING = "\u2014";
 
 	// Pixels and milliseconds between two frames of the cable animation.
-	var PULSE_STEP = 3;
+	var PULSE_STEP = 1.5;
 	var PULSE_INTERVAL = 50;
 
 	var travelled = 0;
@@ -191,36 +196,100 @@
 		place(".link-battery", valueLeft("battery-value") + byId("battery-value").offsetWidth + GAP, BATTERY_END);
 	}
 
-	function currentTheme() {
-		var forced = /[?&]tema=(alba|mattina|giorno|tramonto|crepuscolo|notte)/.exec(window.location.search);
+	function readTheme() {
+		var found = /[?&]theme=([a-z]+)/.exec(window.location.search);
+
+		return found && THEMES.indexOf(found[1]) >= 0 ? found[1] : DEFAULT_THEME;
+	}
+
+	// Sunrise and sunset in minutes of the local clock (NOAA approximation).
+	function sunTimes(now) {
+		var year = now.getFullYear();
+		var day = (Date.UTC(year, now.getMonth(), now.getDate()) - Date.UTC(year, 0, 0)) / 86400000;
+		var angle = 2 * Math.PI * (day - 1) / 365;
+		var latitude = LATITUDE * Math.PI / 180;
+		// Minutes east of Greenwich, without and with daylight saving time.
+		var standard = -Math.max(new Date(year, 0, 1).getTimezoneOffset(), new Date(year, 6, 1).getTimezoneOffset());
+		var offset = -now.getTimezoneOffset();
+		var equation = 229.18 * (0.000075 + 0.001868 * Math.cos(angle) - 0.032077 * Math.sin(angle) -
+			0.014615 * Math.cos(2 * angle) - 0.040849 * Math.sin(2 * angle));
+		var declination = 0.006918 - 0.399912 * Math.cos(angle) + 0.070257 * Math.sin(angle) -
+			0.006758 * Math.cos(2 * angle) + 0.000907 * Math.sin(2 * angle) -
+			0.002697 * Math.cos(3 * angle) + 0.00148 * Math.sin(3 * angle);
+		// 90.833 degrees from the zenith: the upper edge of the sun on the horizon.
+		var cosine = Math.cos(90.833 * Math.PI / 180) / (Math.cos(latitude) * Math.cos(declination)) -
+			Math.tan(latitude) * Math.tan(declination);
+		var half = Math.acos(Math.max(-1, Math.min(1, cosine))) * 720 / Math.PI;
+		var noon = 720 - standard - equation + offset;
+
+		return { sunrise: noon - half, sunset: noon + half };
+	}
+
+	function themeByTime() {
 		var now = new Date();
 		var minutes = now.getHours() * 60 + now.getMinutes();
+		var sun = sunTimes(now);
 
-		if (forced) {
-			return THEMES[forced[1]];
-		}
-
-		if (Math.abs(minutes - SUNRISE) <= TWILIGHT) {
+		if (Math.abs(minutes - sun.sunrise) <= TWILIGHT) {
 			return "dawn";
 		}
 
-		if (Math.abs(minutes - SUNSET) <= TWILIGHT) {
+		if (Math.abs(minutes - sun.sunset) <= TWILIGHT) {
 			return "sunset";
 		}
 
-		if (minutes > SUNRISE && minutes < SUNSET) {
-			return minutes < SUNRISE + MORNING ? "morning" : "day";
+		if (minutes > sun.sunrise && minutes < sun.sunset) {
+			return minutes < sun.sunrise + MORNING ? "morning" : "day";
 		}
 
-		return minutes > SUNSET && minutes <= SUNSET + DUSK ? "dusk" : "night";
+		return minutes > sun.sunset && minutes <= sun.sunset + DUSK ? "dusk" : "night";
+	}
+
+	// Write the forced theme in the address, or remove it when name is "auto".
+	function writeTheme(name) {
+		var query = window.location.search.replace(/^\?/, "").replace(/(^|&)theme=[^&]*/g, "").replace(/^&/, "");
+		var address;
+
+		if (name !== "auto") {
+			query += (query ? "&" : "") + "theme=" + name;
+		}
+
+		address = window.location.pathname + (query ? "?" + query : "");
+
+		if (window.history.replaceState) {
+			window.history.replaceState(null, "", address);
+		} else {
+			window.location.replace(address);
+		}
+	}
+
+	function endForcedTheme() {
+		var slot;
+
+		if (chosenTheme === "auto") {
+			return;
+		}
+
+		slot = themeByTime();
+
+		if (chosenSlot === "") {
+			chosenSlot = slot;
+		} else if (slot !== chosenSlot) {
+			chosenTheme = "auto";
+			writeTheme(chosenTheme);
+		}
 	}
 
 	function applyTheme() {
-		var next = currentTheme();
-		// Dusk is dark enough to share the house, the icons and the texts of the night.
-		var dark = next === "night" || next === "dusk";
-		var icons = ["solar", "load", "grid", "navbar"];
+		var icons = ["solar", "load", "grid", "navbar", "arrow-left", "arrow-right"];
+		var next;
+		var dark;
 		var i;
+
+		endForcedTheme();
+		next = chosenTheme === "auto" ? themeByTime() : chosenTheme;
+		// Dusk is dark enough to share the house, the icons and the texts of the night.
+		dark = next === "night" || next === "dusk";
 
 		if (next === theme) {
 			return;
@@ -230,12 +299,22 @@
 		document.body.className = "theme-" + theme + (theme === "dusk" ? " theme-night" : "");
 		byId("background").src = "images/background" + (theme === "day" ? "" : "-" + theme) + ".svg";
 		byId("house").src = "images/house" + (dark ? "-night" : "") + ".svg";
-		// Except by day, the sun or the moon is part of the background.
-		byId("sun").style.display = theme === "day" ? "block" : "none";
 
 		for (i = 0; i < icons.length; i++) {
 			byId("icon-" + icons[i]).src = "images/icon-" + icons[i] + (dark ? "-night" : "") + ".svg";
 		}
+	}
+
+	// Move to the previous (-1) or next (1) theme. Going back to the theme of the
+	// current time makes it automatic again.
+	function changeTheme(step) {
+		var index = THEMES.indexOf(theme) + step;
+		var name = THEMES[(index + THEMES.length) % THEMES.length];
+
+		chosenTheme = name === themeByTime() ? "auto" : name;
+		chosenSlot = "";
+		applyTheme();
+		writeTheme(chosenTheme);
 	}
 
 	function render(readings) {
@@ -288,10 +367,18 @@
 		translate();
 	}, false);
 
-	// The browser cannot control the system bar: tools/navbar-hider/navbar-hider.sh reads these
-	// messages on the tablet. Without the bar the page is the full 480 px high.
+	// The browser cannot control the system bar: tools/navbar-hider/navbar-hider.sh reads this
+	// message on the tablet and remembers whether the bar is hidden.
 	byId("navbar-button").addEventListener("click", function () {
-		console.log(window.innerHeight >= 460 ? "NAV_BAR_SHOW" : "NAV_BAR_HIDE");
+		console.log("NAV_BAR_TOGGLE");
+	}, false);
+
+	byId("previous-theme").addEventListener("click", function () {
+		changeTheme(-1);
+	}, false);
+
+	byId("next-theme").addEventListener("click", function () {
+		changeTheme(1);
 	}, false);
 
 	byId("refresh-button").addEventListener("click", function () {
