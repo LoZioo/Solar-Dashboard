@@ -45,6 +45,16 @@ Close the window to stop streaming. The viewer writes debug logs to the terminal
 
 On the rooted Miia MT-700A, the viewer can use LLVM for Windows with ARM support and LLD to compile a temporary capture program. It reads the active framebuffer and compresses the image before sending it over USB. The viewer checks for `clang.exe` under `%ProgramFiles%\LLVM\bin` and falls back to `screencap` if fast capture is unavailable.
 
+## Serve the dashboard
+
+Run the following command from the repository root to serve the `www/` folder, then open `http://<computer address>:5500/` on the tablet. Press Ctrl+C to stop it.
+
+```powershell
+python .\tools\serve.py
+```
+
+Use `--port` to change the port. Prefer this server to VS Code Live Server on the tablet: the reload script that Live Server adds to the page keeps the tablet CPU busy.
+
 ## Tablet compatibility
 
 The viewer targets Android versions before 4.4. On the Miia MT-700A, the screen is 800 × 480 pixels in landscape. With the system bar visible, Android gives apps 800 × 432 pixels in landscape and 480 × 752 pixels in portrait. Measure the actual page area in the stock browser before setting the dashboard layout.

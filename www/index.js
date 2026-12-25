@@ -45,11 +45,13 @@
 
 	var MISSING = "\u2014";
 
-	// Pixels and milliseconds between two frames of the cable animation.
-	var PULSE_STEP = 1.5;
-	var PULSE_INTERVAL = 50;
+	// Speed of the moving segments, and distance between one and the next, in pixels.
+	var SPEED = 30;
+	var SPACING = 50;
+	var SEGMENT = 12;
+	var START_DELAY = 1500;
+	var timers = {};
 
-	var travelled = 0;
 	var LANGUAGE_KEY = "language";
 
 	var TEXTS = {
@@ -135,29 +137,169 @@
 		return watts > 0 ? positive : negative;
 	}
 
+	// Keyframes that move a segment along a cable, following its curves. The segment
+	// starts at the given fraction of the way: the tablet does not respect
+	// animation delays well enough to keep the segments evenly spaced.
+	function buildKeyframes(name, path, from, to, offsetX, offsetY, phase) {
+		var length = path.getTotalLength();
+		var steps = Math.ceil(Math.abs(to - from) / 4);
+		var rules = "";
+		var angle = null;
+		var i;
+
+		// Positions before the start and after the end continue in a straight line.
+		function point(distance) {
+			var inside = Math.max(0, Math.min(length, distance));
+			var found = path.getPointAtLength(inside);
+			var next;
+
+			if (inside === distance) {
+				return { x: found.x, y: found.y };
+			}
+
+			next = path.getPointAtLength(inside === 0 ? 1 : length - 1);
+
+			return {
+				x: found.x + (found.x - next.x) * Math.abs(distance - inside),
+				y: found.y + (found.y - next.y) * Math.abs(distance - inside)
+			};
+		}
+
+		// One keyframe at a moment of the cycle (0 to 1), at a fraction of the way.
+		function frame(moment, way) {
+			var distance = from + (to - from) * way;
+			var here = point(distance);
+			var before = point(distance - 1);
+			var after = point(distance + 1);
+			var turn = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI;
+
+			// Keep turning the short way between one frame and the next.
+			if (angle !== null) {
+				turn -= 360 * Math.round((turn - angle) / 360);
+			}
+			angle = turn;
+
+			rules += (100 * moment).toFixed(3) + "% { -webkit-transform: translate3d(" +
+				(here.x - offsetX).toFixed(1) + "px, " + (here.y - offsetY).toFixed(1) + "px, 0) rotate(" +
+				angle.toFixed(1) + "deg); }\n";
+		}
+
+		// The segment reaches the end of the cable at this moment and starts again.
+		var wrap = 1 - phase;
+		var wrapped = false;
+
+		for (i = 0; i <= steps; i++) {
+			var moment = i / steps;
+
+			if (!wrapped && phase > 0 && moment >= wrap) {
+				frame(wrap, 1);
+				frame(wrap + 0.0001, 0);
+				wrapped = true;
+			}
+			if (!wrapped) {
+				frame(moment, moment + phase);
+			} else if (moment > wrap + 0.0001) {
+				frame(moment, moment - wrap);
+			}
+		}
+
+		return "@-webkit-keyframes " + name + " {\n" + rules + "}\n";
+	}
+
+	// Create the segments of a cable, moving forwards or backwards.
+	function buildSegments(id, direction) {
+		var path = byId(id).querySelector(".track");
+		var box = byId(id + "-segments");
+		var length = path.getTotalLength();
+		var short = length < SPACING / 2;
+		var size = short ? Math.min(SEGMENT, length / 2) : SEGMENT;
+		// A short cable lets one segment in and out of a clipping box.
+		var from = short ? -size / 2 : size / 2;
+		var to = short ? from + SPACING : length - size / 2;
+		var count = short ? 1 : Math.max(1, Math.round((to - from) / SPACING));
+		var duration = (to - from) / SPEED;
+		var name = id + (direction < 0 ? "-back" : "-forward");
+		var offsetX = 0;
+		var offsetY = 0;
+		var rules = "";
+		var segment;
+		var i;
+
+		box.innerHTML = "";
+		box.className = short ? "clip" : "";
+
+		if (short) {
+			// Only vertical cables are this short.
+			offsetX = path.getPointAtLength(0).x - 2;
+			offsetY = Math.min(path.getPointAtLength(0).y, path.getPointAtLength(length).y);
+			box.style.left = offsetX + "px";
+			box.style.top = offsetY + "px";
+			box.style.height = length + "px";
+		}
+
+		for (i = 0; i < count; i++) {
+			rules += direction < 0 ?
+				buildKeyframes(name + i, path, to, from, offsetX, offsetY, i / count) :
+				buildKeyframes(name + i, path, from, to, offsetX, offsetY, i / count);
+
+			segment = document.createElement("span");
+			segment.className = "segment";
+			segment.style.width = size + "px";
+			segment.style.marginLeft = -size / 2 + "px";
+			segment.style.display = "none";
+			box.appendChild(segment);
+		}
+		byId(id + "-keyframes").textContent = rules;
+
+		// The tablet gets the segments out of step if they start while it is still busy
+		// loading the page.
+		window.clearTimeout(timers[id]);
+		timers[id] = window.setTimeout(function () {
+			var list = box.childNodes;
+			var j;
+
+			for (j = 0; j < list.length; j++) {
+				list[j].style.webkitAnimation = name + j + " " + duration + "s linear infinite";
+				list[j].style.display = "block";
+			}
+		}, START_DELAY);
+	}
+
+	function createSegmentBox(id) {
+		var box = document.createElement("div");
+		var keyframes = document.createElement("style");
+		var holder = document.createElement("div");
+
+		box.id = id + "-segments";
+		keyframes.id = id + "-keyframes";
+		holder.id = id + "-holder";
+		holder.appendChild(box);
+		byId("segments").appendChild(holder);
+		document.head.appendChild(keyframes);
+	}
+
 	// The sign of the watts gives the direction of the moving segments.
 	// A warm flow is drawn in orange.
 	function setFlow(id, watts, warm) {
 		var active = hasValue(watts) && Math.round(watts) !== 0;
+		var direction = watts < 0 ? -1 : 1;
 		var flow = byId(id);
+		var holder;
+
+		if (!byId(id + "-holder")) {
+			createSegmentBox(id);
+		}
+		holder = byId(id + "-holder");
 
 		flow.style.display = active ? "block" : "none";
 		flow.setAttribute("class", warm ? "flow warm" : "flow");
-		flow.querySelector(".pulse").setAttribute("data-direction", watts < 0 ? "-1" : "1");
-	}
+		holder.style.display = active ? "block" : "none";
+		holder.className = warm ? "warm" : "";
 
-	function movePulses() {
-		var pulses = document.querySelectorAll(".pulse");
-		var period;
-		var direction;
-		var i;
-
-		travelled += PULSE_STEP;
-
-		for (i = 0; i < pulses.length; i++) {
-			period = Number(pulses[i].getAttribute("data-period"));
-			direction = Number(pulses[i].getAttribute("data-direction"));
-			pulses[i].setAttribute("stroke-dashoffset", -direction * (travelled % period));
+		// Rebuilding restarts the animation: do it only when the direction changes.
+		if (active && holder.getAttribute("data-direction") !== String(direction)) {
+			holder.setAttribute("data-direction", direction);
+			buildSegments(id, direction);
 		}
 	}
 
@@ -170,13 +312,13 @@
 		element.className = "state " + key;
 	}
 
-	// Horizontal connector ends stay at the same distance from the value text.
-	// The other ends are fixed points of the scene.
+	// Draw the dashed connectors. Their horizontal ends stay at the same distance
+	// from the value text, the other ends are fixed points of the scene.
 	function layoutLinks() {
 		var GAP = 8;
-		var SOLAR_END = 324;
-		var GRID_START = 610;
-		var BATTERY_END = 304;
+		var height = document.querySelector(".dashboard").offsetHeight;
+		var middle = height / 2;
+		var bottom = height - 55;
 
 		function valueLeft(id) {
 			var value = byId(id);
@@ -184,16 +326,18 @@
 			return value.offsetParent.offsetLeft + value.offsetLeft;
 		}
 
-		function place(selector, left, right) {
-			var link = document.querySelector(selector);
-
-			link.style.left = left + "px";
-			link.style.width = Math.max(0, right - left - 4) + "px";
+		function valueRight(id) {
+			return valueLeft(id) + byId(id).offsetWidth;
 		}
 
-		place(".link-solar", valueLeft("solar-value") + byId("solar-value").offsetWidth + GAP, SOLAR_END);
-		place(".link-grid", GRID_START, valueLeft("grid-value") - GAP);
-		place(".link-battery", valueLeft("battery-value") + byId("battery-value").offsetWidth + GAP, BATTERY_END);
+		byId("links").setAttribute("height", height);
+		byId("link-load").setAttribute("d", "M400 70 V" + (middle - 134));
+		byId("link-solar").setAttribute("d", "M" + (valueRight("solar-value") + GAP) + " 54 H310 Q322 54 322 66 V" +
+			(middle - 121));
+		byId("link-grid").setAttribute("d", "M" + (valueLeft("grid-value") - GAP) + " 52 H624 Q612 52 612 64 V" +
+			(middle - 122));
+		byId("link-battery").setAttribute("d", "M302 " + (middle + 137) + " V" + (bottom - 12) + " Q302 " + bottom +
+			" 290 " + bottom + " H" + (valueRight("battery-value") + GAP));
 	}
 
 	function readTheme() {
@@ -281,7 +425,7 @@
 	}
 
 	function applyTheme() {
-		var icons = ["solar", "load", "grid", "navbar", "arrow-left", "arrow-right"];
+		var icons = ["solar", "load", "grid", "navbar", "refresh", "arrow-left", "arrow-right"];
 		var next;
 		var dark;
 		var i;
@@ -330,6 +474,8 @@
 
 		byId("battery-level").textContent = hasValue(percent) ? Math.round(percent) : MISSING;
 		byId("battery-fill").style.width = (hasValue(percent) ? Math.max(0, Math.min(100, percent)) : 0) + "%";
+		// A nearly full fill reaches the rounded right side too.
+		byId("battery-fill").style.borderRadius = percent >= 95 ? "5px" : "5px 0 0 5px";
 
 		setFlow("solar-flow", readings.solarW);
 		setFlow("load-flow", readings.loadW, readings.solarW < readings.loadW);
@@ -357,6 +503,7 @@
 		}
 
 		byId("navbar-button").setAttribute("aria-label", TEXTS[language].systemBar);
+		byId("refresh-button").setAttribute("aria-label", TEXTS[language].refresh);
 		document.documentElement.lang = language;
 		render(SAMPLE_READINGS);
 	}
@@ -387,6 +534,11 @@
 
 	applyTheme();
 	translate();
+	// The page height changes when the system bar is shown or hidden.
+	window.addEventListener("resize", layoutLinks, false);
 	window.setInterval(applyTheme, 60000);
-	window.setInterval(movePulses, PULSE_INTERVAL);
+	// The images of the theme, requested above, are loaded by now.
+	window.addEventListener("load", function () {
+		document.documentElement.className = "";
+	}, false);
 }());

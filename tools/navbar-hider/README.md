@@ -4,7 +4,7 @@ Show or hide the Android system bar from a button on the dashboard. The stock br
 
 This script is needed because Android versions as old as the one on the reference tablet (4.2.2) cannot keep the navigation bar hidden. Immersive mode, which lets an app do that, arrived in Android 4.4.
 
-The button and the scripts have not been tested on the tablet yet.
+The button and the installer were tested on the tablet on 2026-12-25, including after a reboot. The uninstaller has not been tested there.
 
 ## How it works
 

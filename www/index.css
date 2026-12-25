@@ -19,6 +19,16 @@ body {
 	background: #e6f5fd;
 }
 
+/* A white page until the images of the current theme are ready. */
+
+.loading body {
+	background: #ffffff;
+}
+
+.loading .dashboard {
+	visibility: hidden;
+}
+
 h2,
 p {
 	margin: 0;
@@ -27,6 +37,8 @@ p {
 /* Layout: top readings follow the top edge, the scene stays centered. */
 
 .dashboard {
+	/* The stock browser does not know <main> and would leave it inline. */
+	display: block;
 	position: relative;
 	width: 800px;
 	height: 100%;
@@ -49,57 +61,16 @@ p {
 	margin-top: -206px;
 }
 
-/* Line from the consumption reading to the roof, as tall as the free space. */
+/* Dashed connectors between the readings and the scene. */
 
-.link-load {
+.links {
 	position: absolute;
-	top: 70px;
-	bottom: 50%;
-	left: 398px;
-	margin-bottom: 134px;
-	border-left: 4px dashed #a9b2bf;
-}
-
-/* Elbow from the solar reading to the panels. */
-
-.link-solar {
-	position: absolute;
-	top: 52px;
-	bottom: 50%;
-	left: 124px;
-	width: 200px;
-	margin-bottom: 121px;
-	border-top: 4px dashed #a9b2bf;
-	border-right: 4px dashed #a9b2bf;
-	border-radius: 0 14px 0 0;
-}
-
-/* Line from the grid reading towards the pole, not touching it. */
-
-.link-grid {
-	position: absolute;
-	top: 50px;
-	bottom: 50%;
-	left: 610px;
-	width: 60px;
-	margin-bottom: 122px;
-	border-top: 4px dashed #a9b2bf;
-	border-left: 4px dashed #a9b2bf;
-	border-radius: 14px 0 0 0;
-}
-
-/* Cable running under the battery stack to its reading in the bottom left corner. */
-
-.link-battery {
-	position: absolute;
-	top: 50%;
-	bottom: 53px;
-	left: 136px;
-	width: 164px;
-	margin-top: 137px;
-	border-right: 4px dashed #a9b2bf;
-	border-bottom: 4px dashed #a9b2bf;
-	border-radius: 0 0 14px 0;
+	top: 0;
+	left: 0;
+	fill: none;
+	stroke: #a9b2bf;
+	stroke-width: 4px;
+	stroke-dasharray: 8px, 5px;
 }
 
 /* Status */
@@ -256,23 +227,23 @@ p {
 }
 
 @-webkit-keyframes arrow-down {
-	0%, 100% { -webkit-transform: translateY(-2px); }
-	50% { -webkit-transform: translateY(1px); }
+	0%, 100% { -webkit-transform: translate3d(0, -2px, 0); }
+	50% { -webkit-transform: translate3d(0, 0, 0); }
 }
 
 @-webkit-keyframes arrow-up {
-	0%, 100% { -webkit-transform: translateY(1px); }
-	50% { -webkit-transform: translateY(-1px); }
+	0%, 100% { -webkit-transform: translate3d(0, 1px, 0); }
+	50% { -webkit-transform: translate3d(0, -1px, 0); }
 }
 
 @keyframes arrow-down {
-	0%, 100% { transform: translateY(-2px); }
-	50% { transform: translateY(1px); }
+	0%, 100% { transform: translate3d(0, -2px, 0); }
+	50% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes arrow-up {
-	0%, 100% { transform: translateY(1px); }
-	50% { transform: translateY(-1px); }
+	0%, 100% { transform: translate3d(0, 1px, 0); }
+	50% { transform: translate3d(0, -1px, 0); }
 }
 
 .battery-gauge {
@@ -308,6 +279,7 @@ p {
 	left: 0;
 	width: 0;
 	background: #16d116;
+	border-radius: 5px 0 0 5px;
 }
 
 .battery-level {
@@ -319,22 +291,24 @@ p {
 
 /* Actions */
 
+/* Same height as the system bar button. */
 .actions {
 	position: fixed;
 	right: 12px;
-	bottom: 12px;
+	bottom: 4px;
 }
 
 .action-button {
 	display: block;
-	width: 100px;
+	width: 56px;
 	height: 48px;
-	font-size: 1.0625rem;
-	font-weight: bold;
-	color: #ffffff;
-	background: #00796b;
+	padding: 0;
+	background: transparent;
 	border: 0;
-	border-radius: 10px;
+}
+
+.action-button img {
+	vertical-align: middle;
 }
 
 /* Language switch: the flag flying from the pole drawn on the garage roof. */
@@ -412,7 +386,7 @@ p {
 }
 
 .action-button:active {
-	background: #004d40;
+	opacity: 0.6;
 }
 
 /* Power lines, shown when power is flowing */
@@ -421,20 +395,34 @@ p {
 	display: none;
 }
 
-/* Cables are drawn inline so that the script can move their segments. */
+/* The cables are still SVG. The segments moving on them are boxes animated with
+   translate3d, which the tablet moves without drawing the page again. */
 
-.track,
-.pulse {
+.track {
 	fill: none;
+	stroke: #a3e2ec;
 	stroke-width: 4;
 }
 
-.track {
-	stroke: #a3e2ec;
+.segments {
+	width: 800px;
+	height: 380px;
+	pointer-events: none;
 }
 
-.pulse {
-	stroke: #00b8d4;
+.segment {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 4px;
+	margin-top: -2px;
+	background: #00b8d4;
+}
+
+.clip {
+	position: absolute;
+	overflow: hidden;
+	width: 4px;
 }
 
 /* Orange: the energy is drawn from the battery or the grid. */
@@ -443,8 +431,8 @@ p {
 	stroke: #ffd2a6;
 }
 
-.warm .pulse {
-	stroke: #f57c00;
+.warm .segment {
+	background: #f57c00;
 }
 
 /* Times of day: the page colour matches the sky, the night also turns texts light. */
@@ -479,18 +467,12 @@ body.theme-night {
 	background: rgba(255, 255, 255, 0.08);
 }
 
-.theme-night .link-load,
-.theme-night .link-solar,
-.theme-night .link-grid,
-.theme-night .link-battery {
-	border-color: #7785ad;
+.theme-night .links {
+	stroke: #7785ad;
 }
 
-.theme-sunset .link-load,
-.theme-sunset .link-solar,
-.theme-sunset .link-grid,
-.theme-sunset .link-battery {
-	border-color: #857f9c;
+.theme-sunset .links {
+	stroke: #857f9c;
 }
 
 body.theme-morning {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="loading">
 <head>
 	<!--
 		Solar Dashboard runs on ES5 and later.
@@ -12,33 +12,34 @@
 </head>
 <body>
 	<main class="dashboard">
-		<img class="background" id="background" src="images/background.svg" width="800" height="480" alt="">
+		<img class="background" id="background" width="800" height="480" alt="">
 
 		<!-- Scene: house and devices. Each active cable is a track with moving segments. -->
-		<img class="scene" id="house" src="images/house.svg" width="800" height="380" alt="">
+		<img class="scene" id="house" width="800" height="380" alt="">
 		<svg class="scene" xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
 			<g class="flow" id="solar-flow">
 				<path class="track" d="M302 154 V231"/>
-				<path class="pulse" d="M302 154 V231" stroke-dasharray="12 38" data-period="50"/>
 			</g>
 			<g class="flow" id="load-flow">
 				<path class="track" d="M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396"/>
-				<path class="pulse" d="M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396" stroke-dasharray="12 38" data-period="50"/>
 			</g>
 			<g class="flow" id="grid-flow">
 				<path class="track" d="M323 258 H334 Q346 258 346 270 V356 Q346 368 358 368 H600 Q612 368 612 356 V334"/>
-				<path class="pulse" d="M323 258 H334 Q346 258 346 270 V356 Q346 368 358 368 H600 Q612 368 612 356 V334" stroke-dasharray="12 38" data-period="50"/>
 			</g>
 			<g class="flow" id="battery-flow">
 				<path class="track" d="M302 283 V271"/>
-				<path class="pulse" d="M302 283 V271" stroke-dasharray="12 38" data-period="50"/>
 			</g>
 		</svg>
+		<!-- Moving segments, created by index.js. -->
+		<div class="scene segments" id="segments"></div>
 
-		<span class="link-load"></span>
-		<span class="link-battery"></span>
-		<span class="link-solar"></span>
-		<span class="link-grid"></span>
+		<!-- Dashed connectors, drawn by index.js. CSS dashed borders look almost solid on the tablet. -->
+		<svg class="links" id="links" xmlns="http://www.w3.org/2000/svg" width="800" height="480">
+			<path id="link-load"/>
+			<path id="link-battery"/>
+			<path id="link-solar"/>
+			<path id="link-grid"/>
+		</svg>
 
 		<!-- Status badge, hidden for now.
 		<p class="status"><span class="dot"></span><span id="status-text">Caricamento</span></p>
@@ -90,7 +91,7 @@
 		<button type="button" class="theme-button" id="next-theme" aria-label="Next theme"><img id="icon-arrow-right" src="images/icon-arrow-right.svg" width="24" height="40" alt=""></button>
 
 		<div class="actions">
-			<button type="button" class="action-button" id="refresh-button" data-text="refresh">Aggiorna</button>
+			<button type="button" class="action-button" id="refresh-button" aria-label="Aggiorna"><img id="icon-refresh" src="images/icon-refresh.svg" width="32" height="32" alt=""></button>
 		</div>
 	</main>
 
