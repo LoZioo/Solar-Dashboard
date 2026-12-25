@@ -1,5 +1,3 @@
-"Resize captured frames and export screenshots on Windows."
-# Copyright 2026 Davide Scalisi (LoZioo)
 
 # Imports
 # --------------------------------------------------------------------- #

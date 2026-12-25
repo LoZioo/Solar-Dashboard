@@ -1,10 +1,8 @@
-"Start the USB viewer for Android versions before 4.4."
-# Copyright 2026 Davide Scalisi (LoZioo)
 
 # Imports
 # --------------------------------------------------------------------- #
 
-import argparse, math, os
+import argparse, logging, math, os
 from pathlib import Path
 
 # Local imports
@@ -21,8 +19,6 @@ from modules.log import init_logger, logger
 ROOT = Path(__file__).resolve().parents[1]
 ADB = ROOT / "platform-tools" / "adb.exe"
 LOG_FILE = ROOT / "logs" / "streaming_android_pre_4.4.log"
-
-LOG_LEVEL = "DEBUG"
 
 # Functions
 # --------------------------------------------------------------------- #
@@ -41,26 +37,27 @@ def positive_seconds(value: str) -> float:
 
 	return number
 
-def parse_args() -> argparse.Namespace:
-	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+def parse_args(arguments: list[str] | None = None) -> argparse.Namespace:
+	parser = argparse.ArgumentParser(description="Start the USB viewer for Android versions before 4.4.", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 	parser.add_argument("--adb", type=Path, default=ADB, help="ADB executable")
 	parser.add_argument("--serial", default=os.getenv("ANDROID_SERIAL"), help="Device serial, otherwise select USB")
 	parser.add_argument("--log-file", type=Path, default=LOG_FILE, help="Log destination")
-	parser.add_argument("--log-level", default=LOG_LEVEL, type=str.upper, choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="Minimum severity")
+	parser.add_argument("--log-level", default=logging.getLevelName(logging.DEBUG), type=str.upper, choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="Minimum severity")
 	parser.add_argument("--refresh-ms", type=positive_int, default=REFRESH_MS, help="Frame polling interval in milliseconds")
 	parser.add_argument("--stats-interval", type=positive_seconds, default=STATS_INTERVAL_SECS, help="Statistics interval in seconds")
 	parser.add_argument("--screenshot-dir", type=Path, default=SCREENSHOT_DIR, help="PNG destination")
 	parser.add_argument("--clipboard-limit", type=positive_int, default=CLIPBOARD_LIMIT, help="Maximum clipboard characters")
 	parser.add_argument("--clipboard-poll-ms", type=positive_int, default=CLIPBOARD_POLL_MS, help="Windows clipboard polling interval in milliseconds")
 	parser.add_argument("--clipboard-poll-secs", type=positive_seconds, default=CLIPBOARD_POLL_SECS, help="Android clipboard polling interval in seconds")
-	return parser.parse_args()
+	return parser.parse_args(arguments)
 
 # App
 # --------------------------------------------------------------------- #
 
+args = parse_args() if __name__ == "__main__" else parse_args([])
+init_logger(logger.name, args.log_level, args.log_file)
+
 def main() -> int:
-	args = parse_args()
-	init_logger(logger.name, args.log_level, args.log_file)
 	logger.info("Starting USB screen streaming")
 	streaming = Streaming(
 		args.adb,

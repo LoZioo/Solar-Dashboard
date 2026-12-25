@@ -1,5 +1,3 @@
-"Configure console and file logging for local tools."
-# Copyright 2026 Davide Scalisi (LoZioo)
 
 # Imports
 # --------------------------------------------------------------------- #

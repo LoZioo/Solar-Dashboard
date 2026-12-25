@@ -1,5 +1,3 @@
-"Display the tablet screen and forward mouse and keyboard events over ADB."
-# Copyright 2026 Davide Scalisi (LoZioo)
 
 # Imports
 # --------------------------------------------------------------------- #
