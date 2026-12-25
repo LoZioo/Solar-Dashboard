@@ -1,20 +1,95 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
-	<path fill="none" stroke="#dfe3e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M170 334 H624"/>
-	<path fill="none" stroke="#b8bec8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M612 334 V92 M592 104 H632 M596 120 H628"/>
-	<path fill="none" stroke="#cdd2da" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" d="M592 104 Q580 125 552 141 M596 120 Q585 140 564 152"/>
-	<path fill="#f1f2f5" d="M258 160 H542 V334 H258 Z"/>
-	<path fill="#e4e7ec" d="M462 230 H576 V334 H462 Z"/>
-	<path fill="#d5d9e0" d="M228 164 L296 82 H512 L578 164 Z"/>
-	<path fill="#3f5c93" d="M253 152 L302 94 H506 L553 152 Z"/>
-	<path fill="none" stroke="#b9c8e6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M278 123 H530 M353 94 L328 152 M404 94 V152 M455 94 L478 152"/>
-	<path fill="#ffa45c" d="M400 182 H426 V222 H400 Z M466 182 H492 V216 H466 Z"/>
-	<path fill="#ffa45c" d="M392 266 H430 V334 H392 Z"/>
-	<path fill="#f6f7f9" d="M482 264 H558 V334 H482 Z"/>
-	<path fill="none" stroke="#d5d9e0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M482 282 H558 M482 300 H558 M482 318 H558"/>
-	<path fill="#6f8fbe" d="M282 232 H322 V270 H282 Z M282 284 H322 V332 H282 Z"/>
-	<path fill="none" stroke="#ffffff" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d="M282 296 H322 M282 308 H322 M282 320 H322"/>
-	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M150 112 H240 L282 140 M302 152 V232"/>
-	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M400 74 V82 M322 244 H360 V200 H400"/>
-	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M322 258 H346 V350 H612 V334"/>
-	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M302 270 V284 M282 310 H214"/>
+	<defs>
+		<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#e3e6ec"/>
+			<stop offset="0.25" stop-color="#f7f8fa"/>
+			<stop offset="1" stop-color="#eceef2"/>
+		</linearGradient>
+		<linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#eef0f4"/>
+			<stop offset="1" stop-color="#d9dde5"/>
+		</linearGradient>
+		<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#4f70ad"/>
+			<stop offset="1" stop-color="#2a3f6b"/>
+		</linearGradient>
+		<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffc184"/>
+			<stop offset="1" stop-color="#ff8a45"/>
+		</linearGradient>
+		<linearGradient id="device" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#8ba7d3"/>
+			<stop offset="1" stop-color="#5c7aab"/>
+		</linearGradient>
+	</defs>
+
+	<!-- Ground -->
+	<ellipse cx="410" cy="338" rx="212" ry="7" fill="#e9ebef"/>
+	<path fill="none" stroke="#dfe3e8" stroke-width="2" stroke-linecap="round" d="M170 334 H624"/>
+
+	<!-- Utility pole -->
+	<path fill="#c3c9d3" d="M609 92 H614 L616 334 H607 Z"/>
+	<path fill="none" stroke="#aab1bd" stroke-width="4" stroke-linecap="round" d="M592 104 H632 M596 120 H628"/>
+	<path fill="none" stroke="#aab1bd" stroke-width="3" stroke-linecap="round" d="M595 101 V96 M607 101 V96 M617 101 V96 M629 101 V96 M599 117 V112 M625 117 V112"/>
+	<path fill="none" stroke="#c3c9d3" stroke-width="1" d="M595 97 Q578 128 546 134 M599 113 Q585 142 562 150"/>
+
+	<!-- Main walls -->
+	<path fill="url(#wall)" d="M258 162 H542 V334 H258 Z"/>
+	<path fill="#d9dde5" d="M258 162 H542 V170 H258 Z"/>
+
+	<!-- Roof -->
+	<path fill="#c4cad4" d="M226 164 H580 L576 172 H230 Z"/>
+	<path fill="#e6e9ee" d="M226 164 L296 80 H512 L580 164 Z"/>
+	<path fill="#ffffff" d="M296 80 H512 L515 84 H293 Z"/>
+
+	<!-- Solar panels -->
+	<path fill="#1f2d4d" d="M253 154 L302 93 H506 L554 154 Z"/>
+	<path fill="url(#panel)" d="M255 152 L302 94 H506 L552 152 Z"/>
+	<path fill="none" stroke="#7f9bd0" stroke-width="0.7" d="M290 108 H518 M267 137 H540 M327 94 L292 152 M378 94 L365 152 M430 94 L440 152 M480 94 L514 152"/>
+	<path fill="none" stroke="#dbe4f6" stroke-width="2" d="M278 123 H529 M353 94 L329 152 M404 94 L403 152 M455 94 L478 152"/>
+	<path fill="#ffffff" fill-opacity="0.22" d="M386 94 H430 L392 152 H350 Z M440 94 H452 L416 152 H404 Z"/>
+
+	<!-- Upper windows -->
+	<path fill="#ffffff" d="M396 178 H430 V226 H396 Z M462 178 H496 V220 H462 Z"/>
+	<path fill="url(#glass)" stroke="#5a6070" stroke-width="2" d="M400 182 H426 V222 H400 Z M466 182 H492 V216 H466 Z"/>
+	<path fill="none" stroke="#c25f2e" stroke-width="2" d="M415 183 V221 M481 183 V215"/>
+
+	<!-- Floor slab -->
+	<path fill="#ffffff" d="M248 238 H470 V245 H248 Z"/>
+	<path fill="#d3d8e0" d="M248 245 H470 V249 H248 Z"/>
+
+	<!-- Entrance door -->
+	<path fill="#ffffff" d="M388 262 H434 V334 H388 Z"/>
+	<path fill="url(#glass)" stroke="#5a6070" stroke-width="2" d="M392 266 H430 V333 H392 Z"/>
+	<path fill="none" stroke="#c25f2e" stroke-width="1" d="M401 267 V332"/>
+	<path fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" d="M421 284 V316"/>
+
+	<!-- Garage -->
+	<path fill="url(#side)" d="M462 232 H576 V334 H462 Z"/>
+	<path fill="#ffffff" d="M456 224 H582 V232 H456 Z"/>
+	<path fill="#c9ced8" d="M462 232 H576 V236 H462 Z"/>
+	<path fill="#cfd4dd" d="M478 262 H562 V334 H478 Z"/>
+	<path fill="#f8f9fb" d="M482 266 H558 V334 H482 Z"/>
+	<path fill="none" stroke="#d5d9e0" stroke-width="1.5" d="M482 280 H558 M482 294 H558 M482 308 H558 M482 322 H558"/>
+
+	<!-- Plants -->
+	<path fill="#8fcf9a" d="M578 334 Q576 320 586 320 Q590 310 598 318 Q606 320 602 334 Z"/>
+	<path fill="#6dbb7c" d="M590 334 Q590 324 598 325 Q605 327 603 334 Z"/>
+
+	<!-- Porch -->
+	<path fill="#e1e4ea" d="M250 334 H452 L458 340 H244 Z"/>
+
+	<!-- Inverter -->
+	<rect x="281" y="231" width="42" height="40" rx="4" fill="url(#device)"/>
+	<rect x="288" y="238" width="28" height="13" rx="2" fill="#2b3a5c"/>
+	<circle cx="302" cy="262" r="3" fill="#3ee6d0"/>
+
+	<!-- Battery stack -->
+	<rect x="281" y="283" width="42" height="49" rx="3" fill="url(#device)"/>
+	<path fill="none" stroke="#dbe4f6" stroke-width="1" d="M282 295 H322 M282 307 H322 M282 319 H322"/>
+	<path fill="none" stroke="#2b3a5c" stroke-width="3" d="M286 287 V291 M286 299 V303 M286 311 V315 M286 323 V327"/>
+	<path fill="#4a5568" d="M284 332 H290 V335 H284 Z M314 332 H320 V335 H314 Z"/>
+
+	<!-- Idle power lines, under the active overlays -->
+	<path fill="none" stroke="#c5cad3" stroke-width="3" stroke-linejoin="round" stroke-linecap="butt" d="M150 112 H230 Q240 112 248 117 L270 132 M302 154 V231 M400 70 V80 M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396 M323 258 H334 Q346 258 346 270 V338 Q346 350 358 350 H600 Q612 350 612 338 V334 M302 271 V283 M281 310 H214"/>
 </svg>

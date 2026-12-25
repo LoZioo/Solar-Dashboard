@@ -2,7 +2,7 @@
 
 Davide Scalisi ([LoZioo on GitHub](https://github.com/LoZioo)) vibe-coded this project using agentic AI.
 
-Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard and Home Assistant integration are in development. The connection method and sensor entities are still open.
+Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard and Home Assistant integration are in development. The connection method and sensor entities are still open. The interface is inspired by the Solplanet app.
 
 The repository includes a Windows tool to view and control an Android tablet over USB. The reference device is a Miia MT-700A running Android 4.2.2 with the stock Android browser.
 
