@@ -24,6 +24,20 @@
 	var demo = /[?&]demo=([1234])/.exec(window.location.search);
 	var SAMPLE_READINGS = DEMOS[demo ? demo[1] : "1"];
 
+	// Provisional times of day, until they come from Home Assistant (sun.sun).
+	var SUNRISE = 7 * 60 + 30;
+	var SUNSET = 16 * 60 + 45;
+	// Dawn and sunset last this long before and after those times, in minutes.
+	var TWILIGHT = 45;
+	// Minutes after sunrise at which the morning ends, and after sunset at which
+	// the night starts.
+	var MORNING = 210;
+	var DUSK = 90;
+	// Open the page with ?tema=<name> to force a theme.
+	var THEMES = { alba: "dawn", mattina: "morning", giorno: "day", tramonto: "sunset", crepuscolo: "dusk", notte: "night" };
+
+	var theme = "";
+
 	var MISSING = "\u2014";
 
 	// Pixels and milliseconds between two frames of the cable animation.
@@ -177,6 +191,53 @@
 		place(".link-battery", valueLeft("battery-value") + byId("battery-value").offsetWidth + GAP, BATTERY_END);
 	}
 
+	function currentTheme() {
+		var forced = /[?&]tema=(alba|mattina|giorno|tramonto|crepuscolo|notte)/.exec(window.location.search);
+		var now = new Date();
+		var minutes = now.getHours() * 60 + now.getMinutes();
+
+		if (forced) {
+			return THEMES[forced[1]];
+		}
+
+		if (Math.abs(minutes - SUNRISE) <= TWILIGHT) {
+			return "dawn";
+		}
+
+		if (Math.abs(minutes - SUNSET) <= TWILIGHT) {
+			return "sunset";
+		}
+
+		if (minutes > SUNRISE && minutes < SUNSET) {
+			return minutes < SUNRISE + MORNING ? "morning" : "day";
+		}
+
+		return minutes > SUNSET && minutes <= SUNSET + DUSK ? "dusk" : "night";
+	}
+
+	function applyTheme() {
+		var next = currentTheme();
+		// Dusk is dark enough to share the house, the icons and the texts of the night.
+		var dark = next === "night" || next === "dusk";
+		var icons = ["solar", "load", "grid", "navbar"];
+		var i;
+
+		if (next === theme) {
+			return;
+		}
+
+		theme = next;
+		document.body.className = "theme-" + theme + (theme === "dusk" ? " theme-night" : "");
+		byId("background").src = "images/background" + (theme === "day" ? "" : "-" + theme) + ".svg";
+		byId("house").src = "images/house" + (dark ? "-night" : "") + ".svg";
+		// Except by day, the sun or the moon is part of the background.
+		byId("sun").style.display = theme === "day" ? "block" : "none";
+
+		for (i = 0; i < icons.length; i++) {
+			byId("icon-" + icons[i]).src = "images/icon-" + icons[i] + (dark ? "-night" : "") + ".svg";
+		}
+	}
+
 	function render(readings) {
 		var percent = readings.batteryPercent;
 
@@ -237,6 +298,8 @@
 		window.location.reload(true);
 	}, false);
 
+	applyTheme();
 	translate();
+	window.setInterval(applyTheme, 60000);
 	window.setInterval(movePulses, PULSE_INTERVAL);
 }());

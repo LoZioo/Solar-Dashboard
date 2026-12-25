@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
+	<defs>
+		<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3d4768"/>
+			<stop offset="0.25" stop-color="#4a557c"/>
+			<stop offset="1" stop-color="#424d70"/>
+		</linearGradient>
+		<linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#465176"/>
+			<stop offset="1" stop-color="#38425f"/>
+		</linearGradient>
+		<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#35497a"/>
+			<stop offset="1" stop-color="#1d2b4c"/>
+		</linearGradient>
+		<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffeaa6"/>
+			<stop offset="1" stop-color="#ffbc45"/>
+		</linearGradient>
+		<linearGradient id="device" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#8ba7d3"/>
+			<stop offset="1" stop-color="#5c7aab"/>
+		</linearGradient>
+	</defs>
+
+	<!-- Ground -->
+	<ellipse cx="410" cy="338" rx="212" ry="7" fill="#3f7a4a" fill-opacity="0.15"/>
+
+	<!-- Utility pole -->
+	<path fill="#6b7598" d="M609 92 H614 L616 334 H607 Z"/>
+	<path fill="none" stroke="#7b85a6" stroke-width="4" stroke-linecap="round" d="M592 104 H632 M596 120 H628"/>
+	<path fill="none" stroke="#7b85a6" stroke-width="3" stroke-linecap="round" d="M595 101 V96 M607 101 V96 M617 101 V96 M629 101 V96 M599 117 V112 M625 117 V112"/>
+	<path fill="none" stroke="#6b7598" stroke-width="1" d="M595 97 Q578 128 546 134 M599 113 Q585 142 562 150"/>
+
+	<!-- Main walls -->
+	<path fill="url(#wall)" d="M258 162 H542 V334 H258 Z"/>
+	<path fill="#38425f" d="M258 162 H542 V170 H258 Z"/>
+
+	<!-- Roof -->
+	<path fill="#323b57" d="M226 164 H580 L576 172 H230 Z"/>
+	<path fill="#4b5578" d="M226 164 L296 80 H512 L580 164 Z"/>
+	<path fill="#68739a" d="M296 80 H512 L515 84 H293 Z"/>
+
+	<!-- Solar panels -->
+	<path fill="#1f2d4d" d="M253 154 L302 93 H506 L554 154 Z"/>
+	<path fill="url(#panel)" d="M255 152 L302 94 H506 L552 152 Z"/>
+	<path fill="none" stroke="#7f9bd0" stroke-width="0.7" d="M290 108 H518 M267 137 H540 M327 94 L292 152 M378 94 L365 152 M430 94 L440 152 M480 94 L514 152"/>
+	<path fill="none" stroke="#dbe4f6" stroke-width="2" d="M278 123 H529 M353 94 L329 152 M404 94 L403 152 M455 94 L478 152"/>
+	<path fill="#68739a" fill-opacity="0.22" d="M386 94 H430 L392 152 H350 Z M440 94 H452 L416 152 H404 Z"/>
+
+	<!-- Upper windows -->
+	<path fill="#68739a" d="M396 178 H430 V226 H396 Z M462 178 H496 V220 H462 Z"/>
+	<path fill="url(#glass)" stroke="#5a6070" stroke-width="2" d="M400 182 H426 V222 H400 Z M466 182 H492 V216 H466 Z"/>
+	<path fill="none" stroke="#c25f2e" stroke-width="2" d="M415 183 V221 M481 183 V215"/>
+
+	<!-- Floor slab -->
+	<path fill="#68739a" d="M248 238 H470 V245 H248 Z"/>
+	<path fill="#353f5c" d="M248 245 H470 V249 H248 Z"/>
+
+	<!-- Entrance door -->
+	<path fill="#68739a" d="M388 262 H434 V334 H388 Z"/>
+	<path fill="url(#glass)" stroke="#5a6070" stroke-width="2" d="M392 266 H430 V333 H392 Z"/>
+	<path fill="none" stroke="#c25f2e" stroke-width="1" d="M401 267 V332"/>
+	<path fill="none" stroke="#68739a" stroke-width="3" stroke-linecap="round" d="M421 284 V316"/>
+
+	<!-- Garage -->
+	<path fill="url(#side)" d="M462 232 H576 V334 H462 Z"/>
+	<path fill="#68739a" d="M456 224 H582 V232 H456 Z"/>
+	<path fill="#39425f" d="M462 232 H576 V236 H462 Z"/>
+	<path fill="#3b4563" d="M478 262 H562 V334 H478 Z"/>
+	<path fill="#525d84" d="M482 266 H558 V334 H482 Z"/>
+	<path fill="none" stroke="#3d4766" stroke-width="1.5" d="M482 280 H558 M482 294 H558 M482 308 H558 M482 322 H558"/>
+
+	<!-- Flagpole on the garage roof, the flag is a button in the page -->
+	<path fill="none" stroke="#8a93a3" stroke-width="3" d="M520 224 V183"/>
+	<circle cx="520" cy="182" r="3" fill="#8a93a3"/>
+
+	<!-- Plants -->
+	<path fill="#2f5a52" d="M578 334 Q576 320 586 320 Q590 310 598 318 Q606 320 602 334 Z"/>
+	<path fill="#284f49" d="M590 334 Q590 324 598 325 Q605 327 603 334 Z"/>
+
+	<!-- Porch -->
+	<path fill="#3c4665" d="M250 334 H452 L458 340 H244 Z"/>
+
+	<!-- Inverter -->
+	<rect x="281" y="231" width="42" height="40" rx="4" fill="url(#device)"/>
+	<rect x="288" y="238" width="28" height="13" rx="2" fill="#2b3a5c"/>
+	<circle cx="302" cy="262" r="3" fill="#3ee6d0"/>
+
+	<!-- Battery stack -->
+	<rect x="281" y="283" width="42" height="49" rx="3" fill="url(#device)"/>
+	<path fill="none" stroke="#dbe4f6" stroke-width="1" d="M282 295 H322 M282 307 H322 M282 319 H322"/>
+	<path fill="none" stroke="#2b3a5c" stroke-width="3" d="M286 287 V291 M286 299 V303 M286 311 V315 M286 323 V327"/>
+	<path fill="#4a5568" d="M284 332 H290 V335 H284 Z M314 332 H320 V335 H314 Z"/>
+
+	<!-- Idle power lines, under the active overlays -->
+	<path fill="none" stroke="#6f7a9e" stroke-width="3" stroke-linejoin="round" stroke-linecap="butt" d="M302 154 V231 M323 244 H348 Q360 244 360 232 V212 Q360 200 372 200 H396 M323 258 H334 Q346 258 346 270 V356 Q346 368 358 368 H600 Q612 368 612 356 V334 M302 271 V283"/>
+</svg>

@@ -12,11 +12,11 @@
 </head>
 <body>
 	<main class="dashboard">
-		<img class="background" src="images/background.svg" width="800" height="480" alt="">
-		<img class="sun" src="images/sun.svg" width="160" height="160" alt="">
+		<img class="background" id="background" src="images/background.svg" width="800" height="480" alt="">
+		<img class="sun" id="sun" src="images/sun.svg" width="160" height="160" alt="">
 
 		<!-- Scene: house and devices. Each active cable is a track with moving segments. -->
-		<img class="scene" src="images/house.svg" width="800" height="380" alt="">
+		<img class="scene" id="house" src="images/house.svg" width="800" height="380" alt="">
 		<svg class="scene" xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
 			<g class="flow" id="solar-flow">
 				<path class="track" d="M302 154 V231"/>
@@ -47,7 +47,7 @@
 
 		<section class="reading reading-solar">
 			<h2 class="label">
-				<img src="images/icon-solar.svg" width="20" height="20" alt="">
+				<img id="icon-solar" src="images/icon-solar.svg" width="20" height="20" alt="">
 				<span data-text="solar">Solare</span>
 			</h2>
 			<p class="value" id="solar-value">&#8212;</p>
@@ -55,7 +55,7 @@
 
 		<section class="reading reading-load">
 			<h2 class="label">
-				<img src="images/icon-load.svg" width="20" height="20" alt="">
+				<img id="icon-load" src="images/icon-load.svg" width="20" height="20" alt="">
 				<span data-text="load">Consumo</span>
 			</h2>
 			<p class="value" id="load-value">&#8212;</p>
@@ -63,7 +63,7 @@
 
 		<section class="reading reading-grid">
 			<h2 class="label">
-				<img src="images/icon-grid.svg" width="20" height="20" alt="">
+				<img id="icon-grid" src="images/icon-grid.svg" width="20" height="20" alt="">
 				<span data-text="grid">Rete</span>
 			</h2>
 			<p class="value" id="grid-value">&#8212;</p>
@@ -85,8 +85,9 @@
 		<!-- The flag on the garage roof switches language. -->
 		<button type="button" class="language-button" id="language-button" aria-label="English"><img id="language-flag" src="images/flag-it.svg" width="42" height="28" alt=""></button>
 
+		<button type="button" class="navbar-button" id="navbar-button" aria-label="Barra di sistema"><img id="icon-navbar" src="images/icon-navbar.svg" width="32" height="32" alt=""></button>
+
 		<div class="actions">
-			<button type="button" class="action-button navbar-button" id="navbar-button" aria-label="Barra di sistema"><img src="images/icon-navbar.svg" width="28" height="28" alt=""></button>
 			<button type="button" class="action-button" id="refresh-button" data-text="refresh">Aggiorna</button>
 		</div>
 	</main>
