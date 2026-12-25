@@ -45,11 +45,11 @@ def init_logger(logger_name: str, log_level: int | str, log_file: Path | None = 
 			message = super().format(record)
 			style = self.LEVEL_STYLES.get(record.levelno)
 			if style is None:
-				return f"[{record.name}]  {message}"
+				return f"[{record.filename}]  {message}"
 
 			level_name, color = style
 			padding = " " * (7 - len(level_name))
-			return f"{color}{level_name}{self.RESET}:{padding}[{self.BLUE}{record.name}{self.RESET}]  {message}"
+			return f"{color}{level_name}{self.RESET}:{padding}[{self.BLUE}{record.filename}{self.RESET}]  {message}"
 
 	logger = logging.getLogger(logger_name)
 
@@ -66,7 +66,7 @@ def init_logger(logger_name: str, log_level: int | str, log_file: Path | None = 
 	if log_file is not None:
 		log_file.parent.mkdir(parents=True, exist_ok=True)
 		file_handler = logging.FileHandler(log_file, encoding="utf-8")
-		file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s]  %(message)s"))
+		file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(filename)s]  %(message)s"))
 		logger.addHandler(file_handler)
 
 	return logger
