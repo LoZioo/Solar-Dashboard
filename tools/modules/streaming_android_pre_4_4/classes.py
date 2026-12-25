@@ -4,7 +4,6 @@
 
 import contextlib, ctypes, io, os, queue, re, shlex, struct, subprocess, tempfile, threading, time, zlib
 import tkinter as tk
-import webbrowser
 
 from collections.abc import Callable, Iterator
 from datetime import datetime
@@ -221,8 +220,8 @@ def arm_program(adb: list[str], program: str, libraries: tuple[str, ...]) -> Ite
 class Capture:
 	"""Read frames on a worker thread and queue them for the viewer.
 
-	On the Miia MT-700A, a temporary ARM program compresses the active framebuffer.
-	Other devices use screencap. Both paths undo the shell's double line-feed
+	On supported devices, a temporary ARM program compresses the active framebuffer.
+	The fallback uses screencap. Both paths undo the shell's double line-feed
 	expansion while preserving carriage returns split across reads.
 	"""
 
@@ -1296,7 +1295,9 @@ class Streaming:
 
 		file_menu = tk.Menu(bar, tearoff=False)
 		bar.add_cascade(label="File", menu=file_menu, underline=0)
-		add_action(file_menu, "Save screenshot", partial(self.screenshot, window, False))
+		save_screenshot = partial(self.screenshot, window, False)
+		add_action(file_menu, "Save screenshot", save_screenshot, "Ctrl+S")
+		controls.screen.bind("<Control-s>", lambda event: save_screenshot())
 		file_menu.add_separator()
 		add_action(file_menu, "Exit", window.quit, "Alt+F4")
 
@@ -1306,7 +1307,10 @@ class Streaming:
 		add_action(edit_menu, "Copy", partial(controls.commands.put, Shortcut.COPY), "Ctrl+C")
 
 		add_action(edit_menu, "Paste as keystrokes", controls.paste, "Ctrl+V")
-		add_action(edit_menu, "Copy screenshot", partial(self.screenshot, window, True))
+		copy_screenshot = partial(self.screenshot, window, True)
+		add_action(edit_menu, "Copy screenshot", copy_screenshot, "Ctrl+Shift+C")
+		controls.screen.bind("<Control-Shift-C>", lambda event: copy_screenshot())
+		controls.screen.bind("<Control-Shift-c>", lambda event: copy_screenshot())
 		edit_menu.add_separator()
 		edit_menu.add_checkbutton(
 			label="Shared clipboard",
@@ -1331,8 +1335,9 @@ class Streaming:
 			fullscreen.set(False)
 			self.original_size(window, controls.screen)
 
-		view_menu.add_checkbutton(label="Fullscreen", accelerator="F11", variable=fullscreen, command=toggle_fullscreen)
+		view_menu.add_checkbutton(label="Fullscreen", accelerator="Ctrl+F", variable=fullscreen, command=toggle_fullscreen)
 		add_action(view_menu, "Original size", original, "Ctrl+0")
+		controls.screen.bind("<Control-f>", toggle_fullscreen)
 		controls.screen.bind("<F11>", toggle_fullscreen)
 		controls.screen.bind("<Control-0>", lambda event: original())
 		window.bind("<Alt-F4>", lambda event: window.quit())
@@ -1345,7 +1350,7 @@ class Streaming:
 				if key in ("F5", "Return", "Home"):
 					menu.add_separator()
 
-				shortcut = label if keys is KEYBOARD_KEYS else key
+				shortcut = "" if keys is KEYBOARD_KEYS else key
 				add_action(menu, label, partial(controls.commands.put, code), shortcut)
 
 			if keys is DEVICE_KEYS:
@@ -1358,19 +1363,19 @@ class Streaming:
 		add_action(info_menu, "Controls", partial(
 			messagebox.showinfo,
 			"Controls",
-			"Left click to tap. Hold or drag to use native touch.\n"
+			"Left click to tap. Drag and release to swipe.\n"
+			"Native touch supports long presses and live dragging.\n"
 			"Right click to go back. Middle click to go home.\n"
 			"Use the mouse wheel to scroll at the pointer.\n\n"
-			"On the rooted Miia with LLVM, Ctrl+A selects all and Ctrl+C copies text.\n"
-			"Remote clicks temporarily attach a keyboard to hide the Android keyboard.\n"
+			"On supported devices, the virtual keyboard hides the on-screen keyboard during remote clicks.\n"
+			"With the virtual keyboard, Ctrl+A selects all and Ctrl+C copies text.\n"
 			"Ctrl+V sends ASCII text as keystrokes.\n"
-			"File > Save screenshot saves a PNG. Edit > Copy screenshot copies the image.\n"
-			"F11 toggles fullscreen. Ctrl+0 restores the original size.\n"
-			"F8 toggles shared clipboard access. Copy text after enabling it, "
+			"Ctrl+S saves a PNG. Ctrl+Shift+C copies the image.\n"
+			"Ctrl+F toggles fullscreen. Ctrl+0 restores the original size.\n"
+			"On Android 4.2 (API 17), F8 toggles clipboard sharing. Copy text after enabling it, "
 			"then use Paste on the tablet for Unicode text.",
 			parent=window
 		))
-		add_action(info_menu, "GitHub", partial(webbrowser.open, GITHUB_URL))
 		add_action(info_menu, "About", partial(
 			messagebox.showinfo,
 			"About",
