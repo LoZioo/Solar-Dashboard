@@ -70,6 +70,7 @@
 
 		setAttribute(byId("background"), "src", "images/scene/" + name + ".svg");
 		setAttribute(document.querySelector("main"), "data-sky", sky);
+		dashboard.placeLights(sky);
 	}
 
 	// Temperature and icon next to the date.

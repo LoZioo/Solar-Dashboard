@@ -54,6 +54,23 @@ p {
 	margin-top: -240px;
 }
 
+/* The sun, the moon and the hills, in the coordinates of the background. */
+
+.sky-light,
+.horizon {
+	display: none;
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+}
+
+/* The hills start 250 pixels down the background. */
+
+.horizon {
+	margin-top: 10px;
+}
+
 .scene {
 	position: absolute;
 	top: 50%;
@@ -207,5 +224,5 @@ p {
 }
 
 .state.charging {
-	color: #00b8d4;
+	color: #16d116;
 }

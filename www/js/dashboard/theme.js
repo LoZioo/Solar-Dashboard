@@ -158,6 +158,10 @@
 	dashboard.applyTheme = applyTheme;
 	dashboard.changeTheme = changeTheme;
 	dashboard.sunTimes = sunTimes;
+	// Whether the theme was chosen with the arrows.
+	dashboard.forcedTheme = function () {
+		return chosenTheme !== "auto";
+	};
 	dashboard.theme = function () {
 		return theme;
 	};

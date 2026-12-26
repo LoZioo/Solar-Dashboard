@@ -14,7 +14,7 @@
 }
 
 #battery-state.charging {
-	background: rgba(224, 247, 251, 0.4);
+	background: rgba(225, 250, 225, 0.4);
 }
 
 /* A real element: the target browser does not animate :before. */

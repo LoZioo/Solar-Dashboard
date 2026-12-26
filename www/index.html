@@ -20,6 +20,10 @@
 <body>
 	<main class="dashboard">
 		<img class="background" id="background" width="800" height="480" alt="">
+		<!-- Sun and moon, moved by sky-lights.js, and the hills that hide them when low. -->
+		<img class="sky-light" id="sun" width="72" height="72" alt="">
+		<img class="sky-light" id="moon" src="images/scene/moon.svg" width="72" height="72" alt="">
+		<img class="horizon" id="horizon" width="800" height="130" alt="">
 
 		<!-- Sky behind the house, moved by scene.js. The "spare" clouds leave a clear sky, the "more" ones come with clouds. -->
 		<div class="cloud" style="-webkit-transform: translate3d(248px, 60px, 0); transform: translate3d(248px, 60px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="86" height="32" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
@@ -52,6 +56,8 @@
 		</svg>
 		<!-- Moving segments, created by index.js. -->
 		<div class="scene segments" id="segments"></div>
+		<!-- Arrows beside the pole: down while drawing from the grid, up while feeding it. -->
+		<div class="scene grid-arrows" id="grid-arrows"><span></span><span></span><span></span></div>
 
 		<!-- Dashed connectors, drawn by index.js. CSS dashed borders look almost solid on the tablet. -->
 		<svg class="links" id="links" xmlns="http://www.w3.org/2000/svg" width="800" height="480">
@@ -133,6 +139,7 @@
 	<script src="js/dashboard/flows.js"></script>
 	<script src="js/dashboard/theme.js"></script>
 	<script src="js/dashboard/weather.js"></script>
+	<script src="js/dashboard/sky-lights.js"></script>
 	<script src="js/dashboard/home-assistant.js"></script>
 	<script src="js/index.js"></script>
 	<script src="js/effects/scene.js"></script>

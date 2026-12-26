@@ -24,6 +24,8 @@
 	// Charge percentages at which the battery turns yellow and red.
 	var BATTERY_LOW = 20;
 	var BATTERY_EMPTY = 10;
+	// The grid is idle only when it shows 0 W.
+	var GRID_MIN_W = 0.5;
 
 	var readings = {};
 	var shownMinute = -1;
@@ -32,12 +34,12 @@
 		return hasValue(watts) ? Math.abs(Math.round(watts)) + " W" : MISSING;
 	}
 
-	function describeFlow(watts, positive, negative) {
+	function describeFlow(watts, positive, negative, minimum) {
 		if (!hasValue(watts)) {
 			return "noData";
 		}
 
-		if (Math.abs(watts) < MIN_FLOW_W) {
+		if (Math.abs(watts) < (minimum || MIN_FLOW_W)) {
 			return "idle";
 		}
 
@@ -64,6 +66,22 @@
 		return shown > BATTERY_EMPTY ? "label battery-low" : "label battery-empty";
 	}
 
+	// The arrows beside the pole follow the direction of the grid power.
+	function showGridArrows(watts) {
+		var way = !hasValue(watts) || Math.abs(watts) < GRID_MIN_W ? "" : watts > 0 ? " import" : " export";
+
+		var arrows = byId("grid-arrows");
+
+		if (arrows.className === "scene grid-arrows" + way) {
+			return;
+		}
+
+		// New arrows start their animations together. Kept ones would stay out of step
+		// after the direction changes, because the middle one keeps the same animation.
+		arrows.className = "scene grid-arrows" + way;
+		arrows.innerHTML = "<span></span><span></span><span></span>";
+	}
+
 	function render() {
 		var percent = readings.batteryPercent;
 
@@ -72,7 +90,7 @@
 		setText("grid-value", formatPower(readings.gridW));
 		setText("battery-value", formatPower(readings.batteryW));
 
-		showState("grid-state", describeFlow(readings.gridW, "importing", "exporting"));
+		showState("grid-state", describeFlow(readings.gridW, "importing", "exporting", GRID_MIN_W));
 		showState("battery-state", describeFlow(readings.batteryW, "discharging", "charging"));
 
 		setText("battery-level", hasValue(percent) ? Math.round(percent) : MISSING);
@@ -84,8 +102,9 @@
 		setFlow("solar-flow", readings.solarW);
 		setFlow("load-flow", readings.loadW, readings.solarW < readings.loadW);
 		// The grid path goes from the inverter to the pole, which is exporting.
-		setFlow("grid-flow", -readings.gridW, readings.gridW > 0);
+		setFlow("grid-flow", -readings.gridW, readings.gridW > 0, GRID_MIN_W);
 		setFlow("battery-flow", readings.batteryW, readings.batteryW > 0);
+		showGridArrows(readings.gridW);
 		layoutLinks();
 	}
 

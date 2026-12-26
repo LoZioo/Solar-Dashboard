@@ -10,12 +10,8 @@
 		</linearGradient>
 	</defs>
 
-	<!-- Sky, sun -->
+	<!-- Sky -->
 	<path fill="url(#sky)" d="M0 0 H800 V480 H0 Z"/>
-
-	<!-- Sun high in the sky -->
-	<circle cx="548" cy="36" r="36" fill="#ffe9a3" fill-opacity="0.65"/>
-	<circle cx="548" cy="36" r="24" fill="#ffd75e"/>
 
 	<!-- Hills -->
 	<path fill="#d9efd8" d="M0 318 Q90 262 200 306 Q300 344 400 312 Q540 258 660 300 Q740 326 800 292 V380 H0 Z"/>

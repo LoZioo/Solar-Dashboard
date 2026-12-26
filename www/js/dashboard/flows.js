@@ -176,9 +176,9 @@
 	}
 
 	// The sign of the watts gives the direction of the moving segments.
-	// A warm flow is drawn in orange.
-	function setFlow(id, watts, warm) {
-		var active = hasValue(watts) && Math.abs(watts) >= MIN_FLOW_W;
+	// A warm flow is drawn in orange. minimum: the smallest power that flows.
+	function setFlow(id, watts, warm, minimum) {
+		var active = hasValue(watts) && Math.abs(watts) >= (minimum || MIN_FLOW_W);
 		var direction = watts < 0 ? -1 : 1;
 		var flow = byId(id);
 		var holder;

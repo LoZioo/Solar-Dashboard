@@ -26,11 +26,6 @@
 	var TICK_MS = 100;
 	// The scene is this far below the top of the background.
 	var SCENE_TOP = 34;
-	// Sun or moon of each background, in its coordinates.
-	var SKY_LIGHTS = {
-		day: [548, 36, "sun"], dawn: [195, 290, "sun"], morning: [178, 150, "sun"],
-		sunset: [650, 268, "sun"], dusk: [184, 130, "moon"], night: [548, 40, "moon"]
-	};
 	// The trees of the background: middle and top of the crown, in the scene.
 	var TREES = [[34, 240], [100, 236], [168, 276], [682, 230], [746, 236]];
 	var LEAF_COLORS = { spring: "#f7a8c4", summer: "#6fb587", autumn: "#d9822b", winter: "#ffffff" };
@@ -126,11 +121,19 @@
 	}
 
 	function touchSkyLight(x, y) {
-		var light = SKY_LIGHTS[theme()];
-		var data = stage.parentNode.getAttribute("data-sky") || "";
+		var lights = window.Dashboard.skyLights();
+		var light = null;
 		var face;
+		var i;
 
-		if (!/^(|clear|partly)$/.test(data) || Math.abs(x - light[0]) > 40 || Math.abs(y - (light[1] - SCENE_TOP)) > 40) {
+		// The sun and the moon where sky-lights.js has put them.
+		for (i = 0; i < lights.length; i++) {
+			if (Math.abs(x - lights[i].x) <= 40 && Math.abs(y - (lights[i].y - SCENE_TOP)) <= 40) {
+				light = lights[i];
+			}
+		}
+
+		if (!light) {
 			return false;
 		}
 
@@ -138,14 +141,14 @@
 			return true;
 		}
 
-		if (light[2] === "sun") {
-			face = spawn("sun-face", light[0] - 24, light[1] - SCENE_TOP - 24, 0, 0, 0, 999, 24);
+		if (light.kind === "sun") {
+			face = spawn("sun-face", light.x - 24, light.y - SCENE_TOP - 24, 0, 0, 0, 999, 24);
 			create("wink", face.element);
 			if (free()) {
 				mascot.interrupt([play(["shades"], 24, 1)]);
 			}
 		} else {
-			spawn("falling-star", light[0] - 30, light[1] - SCENE_TOP + 10, -18, 6, 0, 999, 14);
+			spawn("falling-star", light.x - 30, light.y - SCENE_TOP + 10, -18, 6, 0, 999, 14);
 			if (free()) {
 				mascot.interrupt([play(["jump", "stand"], 12, 3)]);
 			}

@@ -43,3 +43,81 @@
 .warm .segment {
 	background: #f57c00;
 }
+
+/* Three arrows beside the pole light up one after the other, in the direction of
+   the grid power. Each has its own keyframes: the tablet does not keep animation
+   delays well. */
+
+.grid-arrows {
+	display: none;
+	width: 800px;
+	height: 380px;
+	pointer-events: none;
+}
+
+.grid-arrows.import,
+.grid-arrows.export {
+	display: block;
+}
+
+.grid-arrows span {
+	position: absolute;
+	left: 621px;
+	width: 7px;
+	height: 7px;
+	border: solid #f57c00;
+	border-width: 0 3px 3px 0;
+	opacity: 0;
+	-webkit-transform: translate3d(0, 0, 0) rotate(45deg);
+	transform: rotate(45deg);
+}
+
+.grid-arrows span:nth-child(1) {
+	top: 160px;
+}
+
+.grid-arrows span:nth-child(2) {
+	top: 170px;
+}
+
+.grid-arrows span:nth-child(3) {
+	top: 180px;
+}
+
+.grid-arrows.export span {
+	border-color: #00b8d4;
+	-webkit-transform: translate3d(0, 0, 0) rotate(225deg);
+	transform: rotate(225deg);
+}
+
+.import span:nth-child(1),
+.export span:nth-child(3) {
+	-webkit-animation: arrow-first 2s linear infinite;
+}
+
+.grid-arrows span:nth-child(2) {
+	-webkit-animation: arrow-second 2s linear infinite;
+}
+
+.import span:nth-child(3),
+.export span:nth-child(1) {
+	-webkit-animation: arrow-third 2s linear infinite;
+}
+
+@-webkit-keyframes arrow-first {
+	0% { opacity: 0; }
+	10%, 50% { opacity: 1; }
+	62%, 100% { opacity: 0; }
+}
+
+@-webkit-keyframes arrow-second {
+	0%, 15% { opacity: 0; }
+	25%, 65% { opacity: 1; }
+	77%, 100% { opacity: 0; }
+}
+
+@-webkit-keyframes arrow-third {
+	0%, 30% { opacity: 0; }
+	40%, 80% { opacity: 1; }
+	92%, 100% { opacity: 0; }
+}
