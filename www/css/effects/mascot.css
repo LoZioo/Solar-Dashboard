@@ -329,7 +329,7 @@
 	background: #ffffff;
 }
 
-/* The open garage and the car, moved by garage.js. */
+/* The open garage, the car and the motorcycle, moved by garage.js. */
 
 .garage {
 	display: none;
@@ -372,4 +372,10 @@
 	width: 75px;
 	height: 42px;
 	background: url(../../images/mascot/car.svg) no-repeat;
+}
+
+.car.moto {
+	width: 81px;
+	height: 54px;
+	background-image: url(../../images/mascot/moto.svg);
 }

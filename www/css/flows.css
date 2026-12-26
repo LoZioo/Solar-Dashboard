@@ -73,15 +73,15 @@
 }
 
 .grid-arrows span:nth-child(1) {
-	top: 160px;
+	top: 132px;
 }
 
 .grid-arrows span:nth-child(2) {
-	top: 170px;
+	top: 142px;
 }
 
 .grid-arrows span:nth-child(3) {
-	top: 180px;
+	top: 152px;
 }
 
 .grid-arrows.export span {

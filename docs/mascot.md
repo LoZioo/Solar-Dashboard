@@ -112,14 +112,14 @@ Someone comes to the house.
 
 ## 7. Garage and car
 
-The garage door opens onto a workshop and a car.
+The garage door opens onto a workshop. The car or a blue motorcycle comes out, at random.
 
 | Name | What happens |
 | --- | --- |
 | `workshop` | Works at the bench. |
-| `carwash`, `carfix` | Washes or repairs the car. |
-| `trip` | Drives to the shops and brings the bags home. |
-| `honk` | The car says hello when the garage is touched. |
+| `carwash`, `carfix` | Washes or repairs the car or the motorcycle. |
+| `trip` | Drives or rides to the shops and brings the bags home. |
+| `honk` | The car or the motorcycle says hello when the garage is touched. |
 
 ## 8. Indoors
 

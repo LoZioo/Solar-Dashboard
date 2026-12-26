@@ -96,6 +96,6 @@ Tap the scene to get an answer.
 | Cloud | It rains or snows under that cloud. |
 | Tree | Leaves fall, sometimes with a squirrel or an apple. |
 | Solar panels | They glitter and show the production. |
-| Garage | The car honks. |
+| Garage | The car or the motorcycle honks. |
 | Owl or frog | The owl hoots, the frog jumps. |
 | Flag on the garage | Switches between Italian and English. |

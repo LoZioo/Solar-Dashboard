@@ -1,6 +1,6 @@
 /*
- * The garage: the workshop inside it and the car, to wash, repair, charge and
- * take out for the shopping.
+ * The garage: the workshop inside it, the car and the motorcycle, to wash,
+ * repair and take out for the shopping. Only the car is charged.
  */
 
 (function () {
@@ -32,10 +32,10 @@
 	var DOOR_TOP = 266;
 	var DOOR_HEIGHT = 68;
 	var INSIDE_X = 520;
-	// The car comes out onto the lawn, in front of the garage.
+	// A vehicle comes out onto the lawn, in front of the garage.
 	var CAR_X = 540;
-	var CAR_WIDTH = 75;
-	var CAR_HEIGHT = 42;
+	// The size of one frame of each vehicle.
+	var SIZES = { car: [75, 42], moto: [81, 54] };
 	var FRAMES = ["car", "driver", "hood"];
 
 	var garage = create("garage", stage);
@@ -44,6 +44,8 @@
 	var car = create("car", stage);
 
 	var flipped = false;
+	// The vehicle that is out: "car" or "moto".
+	var vehicle = "car";
 
 	// Behind the mascot and everything it holds.
 	stage.insertBefore(car, stage.firstChild);
@@ -51,9 +53,9 @@
 
 	function showCar(name, left, feet, flip) {
 		car.style.display = "block";
-		car.style.backgroundPosition = -FRAMES.indexOf(name) * CAR_WIDTH + "px 0";
-		car.style.webkitTransform = "translate3d(" + Math.round(left - CAR_WIDTH / 2) + "px, " +
-			Math.round(feet - CAR_HEIGHT) + "px, 0) scaleX(" + (flip ? -1 : 1) + ")";
+		car.style.backgroundPosition = -FRAMES.indexOf(name) * SIZES[vehicle][0] + "px 0";
+		car.style.webkitTransform = "translate3d(" + Math.round(left - SIZES[vehicle][0] / 2) + "px, " +
+			Math.round(feet - SIZES[vehicle][1]) + "px, 0) scaleX(" + (flip ? -1 : 1) + ")";
 	}
 
 	// Roll the door up, or down again. What is inside shows while it is open.
@@ -82,19 +84,22 @@
 		});
 	}
 
-	// Out of the garage, do something with it, and back in.
-	function withCar(actions) {
+	// Out of the garage, do something with it, and back in. Without a choice, the
+	// car or the motorcycle comes out at random.
+	function withCar(actions, choice) {
 		var inside = DOOR_TOP + DOOR_HEIGHT;
 
 		return [once(function () {
 			flipped = false;
+			vehicle = choice || (Math.random() < 0.5 ? "car" : "moto");
+			car.className = vehicle === "moto" ? "car moto" : "car";
 		}), walk(440), door(true), drive("car", INSIDE_X, inside, CAR_X, GROUND + 4, 14)].concat(actions,
 			drive("car", CAR_X, GROUND + 4, INSIDE_X, inside, 14), once(function () {
 				car.style.display = "none";
 			}), door(false));
 	}
 
-	// A touch on the garage: the car shows up and says hello.
+	// A touch on the garage: a vehicle shows up and says hello.
 	ACTIVITIES.honk = function () {
 		return withCar([during(20, function (part, age) {
 			mascot.facing = 1;
@@ -145,7 +150,7 @@
 			mascot.facing = -1;
 			show(Math.floor(age / 16) % 2 ? "sip" : "coffee");
 			emit("\u26a1", CAR_X - 16, GROUND - 40, age);
-		}), once(hidePuffs)]);
+		}), once(hidePuffs)], "car");
 	};
 
 	// A trip for the shopping.
