@@ -16,6 +16,10 @@ else
 	device "am startservice -n com.android.systemui/.SystemUIService" >/dev/null
 fi
 
+if file_exists /data/local/navbar-hider.pid.wallpaper; then
+	device "rm /data/local/navbar-hider.pid.wallpaper"
+fi
+
 system_writable
 
 if file_exists "$BOOT_PATH"; then

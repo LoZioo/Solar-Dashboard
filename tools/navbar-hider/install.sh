@@ -29,8 +29,9 @@ read_boot_script "$work/boot.sh"
 } >> "$work/boot.sh"
 push_file "$work/boot.sh" "$BOOT_PATH"
 
-# The script assumes that the bar is visible when it starts.
-device "/system/bin/sh $SCRIPT_PATH show"
+# Stop the old listener first, so that the PID file below can only be a new one.
+device "/system/bin/sh $SCRIPT_PATH stop"
+file_exists /data/local/navbar-hider.pid && fail "cannot stop the old listener"
 device "/system/bin/sh $SCRIPT_PATH </dev/null >/dev/null 2>&1 &"
 sleep 2
 file_exists /data/local/navbar-hider.pid || fail "installed, but the listener did not start"

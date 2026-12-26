@@ -156,7 +156,7 @@
 	}, false);
 
 	// The browser cannot control the system bar: tools/navbar-hider/navbar-hider.sh reads this
-	// message on the tablet and remembers whether the bar is hidden.
+	// message on the tablet and hides or shows the bar.
 	byId("navbar-button").addEventListener("click", function () {
 		console.log("NAVBAR_HIDE");
 	}, false);

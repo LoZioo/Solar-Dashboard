@@ -46,16 +46,22 @@ push_file() {
 	device "chmod 755 $2"
 }
 
+# "adb remount" is not used: on this tablet it reports success but does nothing once
+# /system has been made read-only again from the shell.
+remount_system() {
+	local block
+	block=$(device "cat /proc/mounts" | awk '$2 == "/system" { print $1; exit }')
+	[ -n "$block" ] && device "mount -o remount,$1 $block /system" >/dev/null
+}
+
 system_writable() {
-	"$ADB" remount >/dev/null 2>&1
+	remount_system rw
 	device "cat /proc/mounts" | awk '$2 == "/system" && $4 ~ /^rw/ { found = 1 } END { exit !found }' ||
 		fail "cannot make /system writable"
 }
 
 system_read_only() {
-	local block
-	block=$(device "cat /proc/mounts" | awk '$2 == "/system" { print $1; exit }')
-	[ -n "$block" ] && device "mount -o remount,ro $block /system" >/dev/null
+	remount_system ro
 }
 
 # Copy the boot script without our block to the file given as argument.

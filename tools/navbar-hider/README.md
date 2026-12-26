@@ -4,17 +4,19 @@ Show or hide the Android system bar from a button on the dashboard. The stock br
 
 This script is needed because Android versions as old as the one on the reference tablet (4.2.2) cannot keep the navigation bar hidden. Immersive mode, which lets an app do that, arrived in Android 4.4.
 
-The button and the installer were tested on the tablet on 2026-12-25, including after a reboot. The uninstaller has not been tested there.
+The button, the installer, the uninstaller, the wallpaper restore and the start at boot were tested on the tablet on 2026-12-26.
 
 ## How it works
 
 1. The dashboard button writes `NAVBAR_HIDE` to the browser console.
 2. The stock browser copies console messages to the Android log with the `browser` tag.
-3. `navbar-hider.sh` runs on the tablet as root, reads that log, and hides or shows the bar. It remembers which of the two it did last.
+3. `navbar-hider.sh` runs on the tablet as root, reads that log, and hides or shows the bar. It asks the Android window manager whether the bar is visible, so the button works even if the bar was shown or hidden in another way.
+
+Presses made while the bar is changing are ignored.
+
+Hiding the bar force-stops the Android system UI, which also draws the home screen wallpaper. Android then deletes the picture and shows the factory one, so the script saves a copy first, puts it back and reconnects the wallpaper.
 
 Showing the bar restarts the Android system UI. On the Miia firmware the new bar lacks the menu key (three dots), so the script then makes the screen one pixel taller and resets it, which brings the key back. This takes a few seconds. It also clears any screen size set with `am display-size`.
-
-The script assumes the bar is visible when it starts. If you show or hide the bar in another way, press the button twice to bring them back in step.
 
 ## Requirements
 
