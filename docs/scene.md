@@ -13,7 +13,7 @@ What changes around the house, and what answers to a touch.
 
 ## 1. Time of day
 
-The theme follows the sunrise and sunset computed from the date and the time zone of the device, for the latitude of central Italy. A theme chosen with the arrows lasts until the next time of day.
+The theme follows the sunrise and sunset computed from the date and the time zone of the device, for the latitude of central Italy. The settings can keep one time of day instead.
 
 | Theme | Time |
 | --- | --- |
@@ -24,7 +24,7 @@ The theme follows the sunrise and sunset computed from the date and the time zon
 | Dusk | Until 90 minutes after sunset. |
 | Night | The rest. |
 
-The sun crosses the sky from left to right, from half an hour before sunrise to 45 minutes after sunset, and turns orange when low. The moon follows the same arc from half an hour before sunset to half an hour after sunrise. They move once a minute and go behind the hills. With a theme chosen with the arrows, they stand where that time of day would put them.
+The sun crosses the sky from left to right, from half an hour before sunrise to 45 minutes after sunset, and turns orange when low. The moon follows the same arc from half an hour before sunset to half an hour after sunrise. They move once a minute and go behind the hills. With a theme kept by the settings, they stand where that time of day would put them.
 
 Beside the pole, three arrows light up in the direction of the grid power: orange downwards while drawing from the grid, blue upwards while feeding it. They are hidden, and the grid is idle, only at 0 W.
 

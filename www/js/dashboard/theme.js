@@ -1,5 +1,5 @@
 /*
- * Times of day: sunrise and sunset, the theme and the arrows that change it.
+ * Times of day: sunrise and sunset and the theme of the page.
  */
 
 (function () {
@@ -22,10 +22,9 @@
 	// the night starts.
 	var MORNING = 210;
 	var DUSK = 90;
-	// In the order the arrows go through them.
 	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
-	// The theme of the settings, "auto" to follow the time of day. The arrows
-	// replace it for a while.
+	// The theme of the settings, "auto" to follow the time of day. A theme in the
+	// address replaces it for a while.
 	var defaultTheme = dashboard.preferences.get("theme");
 
 	var theme = "";
@@ -118,7 +117,7 @@
 	}
 
 	function applyTheme() {
-		var icons = ["solar", "load", "grid", "navbar", "refresh", "settings", "arrow-left", "arrow-right"];
+		var icons = ["solar", "load", "grid", "navbar", "refresh", "settings"];
 		var next;
 		var dark;
 		var i;
@@ -142,20 +141,6 @@
 		}
 	}
 
-	// Move to the previous (-1) or next (1) theme. Going back to the theme of the
-	// current time makes it automatic again.
-	function changeTheme(step) {
-		var index = THEMES.indexOf(theme) + step;
-		var name = THEMES[(index + THEMES.length) % THEMES.length];
-
-		chosenTheme = defaultTheme === "auto" && name === themeByTime() ? "auto" : name;
-		chosenSlot = "";
-		applyTheme();
-		// The weather icons differ between day and night themes.
-		dashboard.showWeather();
-		writeTheme(chosenTheme);
-	}
-
 	// Keep a theme, or follow the time of day again with "auto".
 	dashboard.setFixedTheme = function (name) {
 		defaultTheme = name;
@@ -167,9 +152,8 @@
 	};
 
 	dashboard.applyTheme = applyTheme;
-	dashboard.changeTheme = changeTheme;
 	dashboard.sunTimes = sunTimes;
-	// Whether the theme was chosen with the arrows.
+	// Whether the theme is a fixed one.
 	dashboard.forcedTheme = function () {
 		return chosenTheme !== "auto";
 	};

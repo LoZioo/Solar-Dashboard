@@ -41,7 +41,7 @@
 		];
 	}
 
-	// The minute that stands for a theme chosen with the arrows.
+	// The minute that stands for a theme chosen by hand.
 	function minuteOf(theme, sun) {
 		return {
 			dawn: sun.sunrise + 10,

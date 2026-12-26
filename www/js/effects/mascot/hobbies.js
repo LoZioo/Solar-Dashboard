@@ -28,7 +28,7 @@
 	var ACTIVITIES = mascot.ACTIVITIES;
 
 	// The flower it plants stays on the lawn and grows from one day to the next.
-	var FLOWER_X = 640;
+	var FLOWER_X = 688;
 	var flower = create("sprite", stage);
 	var planted = 0;
 

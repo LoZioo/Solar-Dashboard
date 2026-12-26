@@ -1,10 +1,11 @@
 /* Actions */
 
-/* Same height as the system bar button. */
+/* System bar, refresh and settings, in a column on the right edge, at sky height. */
 .actions {
 	position: fixed;
-	right: 12px;
-	bottom: 4px;
+	top: 50%;
+	right: 0;
+	margin-top: -108px;
 }
 
 .action-button {
@@ -38,48 +39,6 @@
 	position: absolute;
 	top: 20px;
 	left: 6px;
-}
-
-/* Arrows on the two sides of the screen to go through the themes. */
-
-.theme-button {
-	position: absolute;
-	top: 50%;
-	width: 44px;
-	height: 72px;
-	margin-top: -36px;
-	padding: 0;
-	background: transparent;
-	border: 0;
-}
-
-#previous-theme {
-	left: 0;
-}
-
-#next-theme {
-	right: 0;
-}
-
-.theme-button img {
-	vertical-align: middle;
-}
-
-/* System bar button: the icon alone, left of the refresh button, with a full size touch area. */
-
-.navbar-button {
-	position: absolute;
-	bottom: 4px;
-	right: 72px;
-	width: 56px;
-	height: 48px;
-	padding: 0;
-	background: transparent;
-	border: 0;
-}
-
-.navbar-button img {
-	vertical-align: middle;
 }
 
 /* Feedback on touch, for all the buttons. */

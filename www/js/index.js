@@ -165,14 +165,6 @@
 		console.log("NAVBAR_HIDE");
 	}, false);
 
-	byId("previous-theme").addEventListener("click", function () {
-		dashboard.changeTheme(-1);
-	}, false);
-
-	byId("next-theme").addEventListener("click", function () {
-		dashboard.changeTheme(1);
-	}, false);
-
 	byId("refresh-button").addEventListener("click", function () {
 		window.location.reload(true);
 	}, false);

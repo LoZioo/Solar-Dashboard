@@ -31,8 +31,8 @@
 	var keep = mascot.keep;
 	var ACTIVITIES = mascot.ACTIVITIES;
 
-	var GARDEN_X = 150;
-	var KENNEL_X = 714;
+	var GARDEN_X = 165;
+	var KENNEL_X = 744;
 	// The tree with a round crown on the left.
 	var TREE_X = 100;
 	var TREE_FEET = 322;
@@ -136,15 +136,18 @@
 		}
 
 		if (!puppy) {
-			return [walk(600), once(function () {
+			// Where the puppy stops to be met, coming from the right edge.
+			var meet = KENNEL_X - 62;
+
+			return [walk(meet - 52), once(function () {
 				mascot.facing = 1;
 			}), during(60, function (part, age) {
-				showFriend(age % 4 < 2 ? "dogA" : "dogB", 840 - 188 * part, GROUND, true);
+				showFriend(age % 4 < 2 ? "dogA" : "dogB", 840 - (840 - meet) * part, GROUND, true);
 				show("stand");
 			}), during(30, function (part, age) {
-				showFriend("dogA", 652, GROUND, true);
+				showFriend("dogA", meet, GROUND, true);
 				show(Math.floor(age / 3) % 2 ? "fixA" : "fixB");
-				emit("\u2665", 652, GROUND - 40, age);
+				emit("\u2665", meet, GROUND - 40, age);
 			}), once(function () {
 				tidy();
 				puppy = true;
