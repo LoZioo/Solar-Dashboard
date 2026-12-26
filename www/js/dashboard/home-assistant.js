@@ -12,7 +12,7 @@
 		return;
 	}
 
-	var api = dashboard.api;
+	var config = dashboard.config;
 	var entities = dashboard.entities;
 	var byId = dashboard.byId;
 	var setText = dashboard.setText;
@@ -20,7 +20,7 @@
 
 	// The token is typed once on each device and kept by its browser, never in a file.
 	var TOKEN_KEY = "ha-token";
-	var POLL_INTERVAL_MS = (api.pollSeconds > 0 ? api.pollSeconds : 5) * 1000;
+	var POLL_INTERVAL_MS = (config.pollSeconds > 0 ? config.pollSeconds : 5) * 1000;
 	var REQUEST_TIMEOUT_MS = 10000;
 
 	var token = "";
@@ -100,7 +100,7 @@
 		};
 
 		try {
-			xhr.open("GET", (api.url || "").replace(/\/+$/, "") + path, true);
+			xhr.open("GET", (config.url || "").replace(/\/+$/, "") + path, true);
 			xhr.setRequestHeader("Authorization", "Bearer " + token);
 			xhr.send();
 		} catch (error) {
@@ -129,11 +129,11 @@
 		var percent = states.batteryLevel ? parseFloat(states.batteryLevel.state) : NaN;
 		var weather = states.weather;
 
-		if (grid !== null && api.gridPositive === "export") {
+		if (grid !== null && config.gridPositive === "export") {
 			grid = -grid;
 		}
 
-		if (battery !== null && api.batteryPositive === "charge") {
+		if (battery !== null && config.batteryPositive === "charge") {
 			battery = -battery;
 		}
 

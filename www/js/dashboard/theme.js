@@ -11,7 +11,6 @@
 		return;
 	}
 
-	var settings = dashboard.settings;
 	var byId = dashboard.byId;
 
 	// Sunrise and sunset are computed from the date and the time zone of the device.
@@ -25,10 +24,8 @@
 	var DUSK = 90;
 	// In the order the arrows go through them.
 	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
-	// Theme of a page opened without ?theme=<name>. "auto" follows the time of day.
-	var DEFAULT_THEME = THEMES.indexOf(settings.theme) >= 0 ? settings.theme : "auto";
-	// When false the theme only changes with the arrows.
-	var AUTO_THEME = settings.autoTheme !== false;
+	// Theme of a page opened without ?theme=<name>: it follows the time of day.
+	var DEFAULT_THEME = "auto";
 
 	var theme = "";
 	var chosenTheme = readTheme();
@@ -38,7 +35,7 @@
 	function readTheme() {
 		var found = /[?&]theme=([a-z]+)/.exec(window.location.search);
 
-		return found && (found[1] === "auto" || THEMES.indexOf(found[1]) >= 0) ? found[1] : DEFAULT_THEME;
+		return found && THEMES.indexOf(found[1]) >= 0 ? found[1] : DEFAULT_THEME;
 	}
 
 	// Sunrise and sunset in minutes of the local clock (NOAA approximation).
@@ -105,7 +102,7 @@
 	function endForcedTheme() {
 		var slot;
 
-		if (!AUTO_THEME || chosenTheme === "auto") {
+		if (chosenTheme === "auto") {
 			return;
 		}
 
@@ -150,17 +147,12 @@
 		var index = THEMES.indexOf(theme) + step;
 		var name = THEMES[(index + THEMES.length) % THEMES.length];
 
-		chosenTheme = AUTO_THEME && name === themeByTime() ? "auto" : name;
+		chosenTheme = name === themeByTime() ? "auto" : name;
 		chosenSlot = "";
 		applyTheme();
 		// The weather icons differ between day and night themes.
 		dashboard.showWeather();
 		writeTheme(chosenTheme);
-	}
-
-	// Without automatic changes, "auto" picks the theme of the time of opening.
-	if (!AUTO_THEME && chosenTheme === "auto") {
-		chosenTheme = themeByTime();
 	}
 
 	dashboard.applyTheme = applyTheme;

@@ -69,3 +69,60 @@
 	-webkit-background-size: 42px 28px;
 	background-size: 42px 28px;
 }
+
+/* Shown behind the house by the mascot, after the rain. */
+.rainbow {
+	display: none;
+	position: absolute;
+	top: 50%;
+	left: 190px;
+	width: 420px;
+	height: 210px;
+	margin-top: -160px;
+	background: url(../../images/mascot/rainbow.svg) no-repeat;
+}
+
+/* The open garage and the car, moved by garage.js. */
+
+.garage {
+	display: none;
+	position: absolute;
+	top: 266px;
+	left: 482px;
+	width: 76px;
+	height: 68px;
+	overflow: hidden;
+	background: #4a4f5e;
+}
+
+/* A workbench with its tools on the wall. */
+.bench {
+	display: none;
+	position: absolute;
+	left: 34px;
+	bottom: 0;
+	width: 40px;
+	height: 4px;
+	border-bottom: 14px solid #6b4429;
+	background: #a9744a;
+	box-shadow: 4px -26px 0 0 #c7ccd6;
+}
+
+.shutter {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 76px;
+	background: #f8f9fb;
+	border-bottom: 2px solid #c9ced8;
+}
+
+.car {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 75px;
+	height: 42px;
+	background: url(../../images/mascot/car.svg) no-repeat;
+}

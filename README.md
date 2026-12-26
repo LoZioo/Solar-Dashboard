@@ -66,7 +66,7 @@ Copy the example file, then edit `www/js/config.js`. Git ignores it. Without thi
 Copy-Item .\www\js\config.example.js .\www\js\config.js
 ```
 
-The settings are in two groups, `api` and `dashboard`. The `api` group describes your Home Assistant.
+The settings describe your Home Assistant. Everything else is automatic.
 
 | Key | Meaning |
 | --- | --- |
@@ -76,20 +76,16 @@ The settings are in two groups, `api` and `dashboard`. The `api` group describes
 | `gridPositive` | `import` or `export`: what a positive grid power means. |
 | `batteryPositive` | `discharge` or `charge`: what a positive battery power means. |
 
-The `dashboard` group describes the page.
+The page needs no settings:
 
-| Key | Values | Effect |
-| --- | --- | --- |
-| `language` | `en`, `it` | Language until someone taps the flag. The tablet remembers that choice. |
-| `theme` | `auto`, `dawn`, `morning`, `day`, `sunset`, `dusk`, `night` | Theme when the page opens. |
-| `autoTheme` | `true`, `false` | Change the theme by itself during the day. With `false`, only the arrows change it. |
-| `mascot` | `true`, `false` | Show the Claude Code mascot and wave the flag. With `false`, the tablet uses less processor time. |
-| `holidays` | `true`, `false` | Decorate the scene for Christmas, New Year, Epiphany, Valentine's Day, Carnival, Easter and Halloween. Add `?holiday=halloween` to the address to try one. |
-| `sceneEffects` | `true`, `false` | Animate clouds, birds, fireflies and the weather: rain, snow, hail, wind, fog and lightning. |
+- The language is the one of the device, Italian or English, until someone taps the flag. The browser remembers that choice.
+- The theme follows the time of day. A theme chosen with the arrows lasts until the next time of day. Add `?theme=<name>` to the address to open with `dawn`, `morning`, `day`, `sunset`, `dusk` or `night`.
+- Clouds, birds, fireflies and the weather are always animated.
+- The scene is decorated for Christmas, New Year, Epiphany, Valentine's Day, Carnival, Easter and Halloween. Add `?holiday=halloween` to the address to try one.
 
 The sky follows the weather entity. Clouds gather when it is partly cloudy. With overcast, rain, storm, fog or snow the sun, the moon and the stars disappear behind a grey sky, and snow also whitens the ground.
 
-The mascot walks around the house, reacts to the weather and the readings, and goes indoors, where the upper windows show what it does. To watch one behaviour, add `?mascot=<name>` to the address, for example `sleep`, `clean`, `football`, `balloon`, `snowman` or `cook`. To try an effect, add `?weather=<condition>`, for example `snowy` or `lightning-rainy`. Snow also replaces rain at Christmas time, from 1 December to 6 January, and at 2° or less all year. The icon next to the date keeps showing the real weather.
+The mascot walks around the house, reacts to the weather and the readings, and goes indoors, where the upper windows show what it does. It also reacts to the plant: it dozes off when the battery is low, celebrates a full one, switches lights off when the house uses a lot, sends parcels to the grid and fries eggs on sunny panels. Visitors and hobbies depend on the weather and the hour, happen at random, and are spaced out, with a short rest between one and the next. Touch the mascot and it waves, somersaults or blushes, and too many touches offend it. Touch the house to knock. It wakes up in the morning, runs to bed after midnight, wears pyjamas on Sunday and parties on Friday night. Friends and a sweetheart come to visit. The garage opens onto a workshop and a car, which gets washed, repaired, charged with spare solar power and taken shopping. A vegetable garden, a puppy, a tree house, solar records and medals for a day without grid power build up over time: each device remembers them in its browser. To watch one behaviour, add `?mascot=<name>` to the address, for example `sleep`, `clean`, `football`, `balloon`, `snowman` or `cook`. To try an effect, add `?weather=<condition>`, for example `snowy` or `lightning-rainy`. Snow also replaces rain at Christmas time, from 1 December to 6 January, and at 2° or less all year. The icon next to the date keeps showing the real weather.
 
 ### Token and access
 

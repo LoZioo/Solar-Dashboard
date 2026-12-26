@@ -185,7 +185,7 @@
 			}), once(tidy)];
 		},
 		selfie: function () {
-			return [walk(between(150, RIGHT)), play(["phone"], 14, 1), jump(mascot.x, GROUND), play(["phone"], 10, 1),
+			return [walk(between(150, RIGHT)), play(["phone"], 14, 1), jump(null, GROUND), play(["phone"], 10, 1),
 				during(24, function (part, age) {
 					show("phone");
 					emit("\u2665", mascot.x + 14, mascot.y - 50, age);
@@ -302,4 +302,6 @@
 	mascot.ROOMS = ROOMS;
 	mascot.ACTIVITIES = ACTIVITIES;
 	mascot.indoors = indoors;
+	mascot.atWindow = atWindow;
+	mascot.leaveWindow = leaveWindow;
 }());

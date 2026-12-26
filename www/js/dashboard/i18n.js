@@ -11,8 +11,6 @@
 		return;
 	}
 
-	var settings = dashboard.settings;
-
 	var LANGUAGE_KEY = "language";
 
 	var TEXTS = {
@@ -71,7 +69,8 @@
 			return saved;
 		}
 
-		return settings.language === "it" ? "it" : "en";
+		// The language of the device, until someone taps the flag.
+		return /^it/i.test(window.navigator.language || "") ? "it" : "en";
 	}
 
 	function saveLanguage() {

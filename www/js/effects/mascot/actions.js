@@ -8,7 +8,7 @@
 
 	var config = window.DASHBOARD_CONFIG;
 
-	if (!config || (config.dashboard || {}).mascot === false) {
+	if (!config) {
 		return;
 	}
 
@@ -28,6 +28,16 @@
 	var NAMES = ("stand walkA walkB blink waveA waveB jump sleepA sleepB coffee sip wipeA wipeB fixA fixB " +
 		"shelter shelterA shelterB shades boltA boltB telescope readA readB waterA waterB balloon flyA flyB " +
 		"star hat danceA danceB cookA cookB liftA liftB phone snow1 snow2 snow3 ball splash witch party bunny").split(" ");
+	// The frames of images/mascot/extras.svg, ten on each row.
+	var EXTRAS = ("yawnA yawnB cupA cupB sweat packet egg1 egg2 postA postB box boxopen " +
+		"mowerA mowerB flower0 flower1 flower2 pond rodA rodB fish easel0 easel1 easel2 " +
+		"easel3 paintA paintB guitarA guitarB skate skatejump bikeA bikeB yogaA yogaB dogA " +
+		"dogB catA catB kitehold kite ice1 ice2 ice3 pool swimA swimB grillA " +
+		"grillB fireA fireB sitA sitB blanket eatA eatB ufo beam dizzy palA " +
+		"palB palW back blush clockA clockB pajamas lampsA lampsB soil sprouts plants " +
+		"tomatoes harvest kennel kenneldog tree1 tree2 tree3 tree4 recflag medalA medalB pinkA " +
+		"pinkB pinkW pinkSit greenA greenB greenW giveA giveB bubbleA bubbleB juggleA juggleB " +
+		"juggleC magicA magicB plane paperplane sneeze angelA angelB snowball").split(" ");
 
 	function create(className, parent) {
 		var created = document.createElement("span");
@@ -42,6 +52,11 @@
 	var friend = create("sprite", stage);
 	var element = create("sprite", stage);
 	var hat = create("sprite", element);
+	// A lawn mower, a pool and so on, in front of the mascot.
+	var front = create("sprite", stage);
+	// Sunday clothes, over the mascot and under the hat.
+	var pajamas = create("sprite", element);
+	element.insertBefore(pajamas, hat);
 	// The mascot seen through a window, and what leaves the window.
 	var room = create("mascot-window", stage);
 	var inside = create("sprite", room);
@@ -85,18 +100,32 @@
 	}
 
 	function frame(target, name) {
-		target.style.backgroundPosition = -NAMES.indexOf(name) * SIZE + "px 0";
+		var extra = EXTRAS.indexOf(name);
+
+		target.style.backgroundImage = extra < 0 ? "" : "url(images/mascot/extras.svg)";
+		target.style.backgroundPosition = extra < 0 ? -NAMES.indexOf(name) * SIZE + "px 0" :
+			-(extra % 10) * SIZE + "px " + -Math.floor(extra / 10) * SIZE + "px";
 	}
 
 	function place(target, left, top, scale) {
 		target.style.webkitTransform = "translate3d(" + Math.round(left) + "px, " + Math.round(top) + "px, 0) scaleX(" + scale + ")";
 	}
 
-	// Show the friend sprite with its feet at the given point.
-	function showFriend(name, left, feet) {
-		friend.style.display = "block";
-		frame(friend, name);
-		place(friend, left - SIZE / 2, feet - SIZE, 1);
+	// Show another sprite with its feet at the given point, mirrored when flip is true.
+	function showSprite(target, name, left, feet, flip) {
+		target.style.display = "block";
+		frame(target, name);
+		place(target, left - SIZE / 2, feet - SIZE, flip ? -1 : 1);
+	}
+
+	// Behind the mascot.
+	function showFriend(name, left, feet, flip) {
+		showSprite(friend, name, left, feet, flip);
+	}
+
+	// In front of the mascot.
+	function showFront(name, left, feet, flip) {
+		showSprite(front, name, left, feet, flip);
 	}
 
 	function show(name) {
@@ -116,7 +145,9 @@
 		element.style.display = "block";
 		frame(element, name);
 		place(element, mascot.x - SIZE / 2 + shiver, mascot.y - SIZE, mascot.facing);
-		hat.style.visibility = /^cook|^dance/.test(name) ? "hidden" : "";
+		// The hat would not follow these poses.
+		hat.style.visibility = /^(cook|dance|yoga|sit|yawn|skate|bike|swim|cup|fish|dizzy)/.test(name) ? "hidden" : "";
+		pajamas.style.visibility = /^(yoga|sit|yawnB|skate|bike|swim|pool)/.test(name) || name === "jump" && mascot.y !== GROUND ? "hidden" : "";
 	}
 
 	// Actions
@@ -174,7 +205,7 @@
 		});
 	}
 
-	// A hop along an arc to another place.
+	// A hop along an arc to another place. targetX null: hop where it is.
 	function jump(targetX, targetY) {
 		var age = 0;
 		var startX;
@@ -186,6 +217,9 @@
 			if (age === 0) {
 				startX = mascot.x;
 				startY = mascot.y;
+				if (targetX === null) {
+					targetX = startX;
+				}
 				mascot.facing = targetX >= mascot.x ? 1 : -1;
 			}
 
@@ -216,14 +250,53 @@
 		}
 	}
 
-	function tidy() {
+	function hidePuffs() {
 		var i;
 
-		friend.style.display = "none";
 		for (i = 0; i < puffs.length; i++) {
 			puffs[i].style.display = "none";
 		}
 	}
+
+	function tidy() {
+		friend.style.display = "none";
+		front.style.display = "none";
+		hidePuffs();
+	}
+
+	// What the mascot remembers when the page is loaded again.
+	function load(key, fallback) {
+		try {
+			return JSON.parse(window.localStorage.getItem("mascot-" + key)) || fallback;
+		} catch (error) {
+			return fallback;
+		}
+	}
+
+	function save(key, value) {
+		try {
+			window.localStorage.setItem("mascot-" + key, JSON.stringify(value));
+		} catch (error) {
+			// It lasts until the page is reloaded.
+		}
+	}
+
+	function today() {
+		var now = new Date();
+
+		return now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+	}
+
+	// A sprite that stays in the scene, behind the mascot and what it holds.
+	function keep() {
+		var sprite = create("sprite", stage);
+
+		stage.insertBefore(sprite, friend);
+		return sprite;
+	}
+
+	// The new frames are asked for now, not in the middle of an activity.
+	new window.Image().src = "images/mascot/extras.svg";
 
 	// x, y, facing and ticks change while it runs: the other scripts read them here.
 	mascot.GROUND = GROUND;
@@ -249,7 +322,9 @@
 	mascot.between = between;
 	mascot.pick = pick;
 	mascot.frame = frame;
+	mascot.showSprite = showSprite;
 	mascot.showFriend = showFriend;
+	mascot.showFront = showFront;
 	mascot.show = show;
 	mascot.wait = wait;
 	mascot.once = once;
@@ -259,5 +334,11 @@
 	mascot.jump = jump;
 	mascot.emit = emit;
 	mascot.tidy = tidy;
+	mascot.hidePuffs = hidePuffs;
+	mascot.pajamas = pajamas;
+	mascot.load = load;
+	mascot.save = save;
+	mascot.today = today;
+	mascot.keep = keep;
 	window.Mascot = mascot;
 }());

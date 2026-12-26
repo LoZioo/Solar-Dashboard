@@ -9,7 +9,7 @@
 
 	var config = window.DASHBOARD_CONFIG;
 
-	if (!config || (config.dashboard || {}).sceneEffects === false) {
+	if (!config) {
 		return;
 	}
 

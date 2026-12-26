@@ -13,16 +13,14 @@
 	// Set by config.js. Without it the dashboard does not start.
 	var config = window.DASHBOARD_CONFIG;
 
-	if (!config) {
+	if (!config || !config.entities) {
 		window.alert("Configuration not found or not valid. Copy js/config.example.js to js/config.js, " +
 			"fill it in, then press OK to reload the page.");
 		window.location.reload(true);
 		return;
 	}
 
-	var settings = config.dashboard || {};
-	var api = config.api || {};
-	var entities = api.entities || {};
+	var entities = config.entities;
 
 	var MISSING = "\u2014";
 
@@ -54,8 +52,7 @@
 	}
 
 	window.Dashboard = {
-		settings: settings,
-		api: api,
+		config: config,
 		entities: entities,
 		byId: byId,
 		setText: setText,
