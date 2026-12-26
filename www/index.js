@@ -44,10 +44,15 @@
 	// Charge percentages at which the battery turns yellow and red.
 	var BATTERY_LOW = 20;
 	var BATTERY_EMPTY = 10;
+	// At this temperature or below, rain and clouds turn into snow. At Christmas
+	// time rain is always snow.
+	var SNOW_BELOW = 2;
 	// Smaller powers are sensor noise: nothing flows.
 	var MIN_FLOW_W = 25;
 
 	var token = "";
+	// What the sky looks like, from the weather condition.
+	var sky = "";
 	// "" while all is well, otherwise the key of the text to show.
 	var problem = "";
 	var lastReading = "";
@@ -494,6 +499,47 @@
 		}
 	}
 
+	// From December to Epiphany.
+	function christmasTime() {
+		var today = new Date();
+
+		return today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+	}
+
+	// "clear", "partly", "overcast", "storm", "fog" or "snow"; "" without weather.
+	function skyFor(condition, degrees) {
+		if (WEATHER_ICONS.indexOf(condition) < 0) {
+			return "";
+		}
+
+		if (/snowy/.test(condition) || (christmasTime() && /rainy|pouring/.test(condition)) ||
+			(hasValue(degrees) && Math.round(degrees) <= SNOW_BELOW && /rainy|pouring|cloudy/.test(condition))) {
+			return "snow";
+		}
+
+		if (/pouring|lightning|hail/.test(condition)) {
+			return "storm";
+		}
+
+		if (condition === "fog") {
+			return "fog";
+		}
+
+		if (condition === "partlycloudy") {
+			return "partly";
+		}
+
+		return /rainy|cloudy|windy-variant|exceptional/.test(condition) ? "overcast" : "clear";
+	}
+
+	// The background of the theme: under bad weather it has no sun, moon or stars.
+	function showSky() {
+		var name = "background" + (theme === "day" ? "" : "-" + theme) + (/overcast|storm|fog|snow/.test(sky) ? "-" + sky : "");
+
+		setAttribute(byId("background"), "src", "images/scene/" + name + ".svg");
+		setAttribute(document.querySelector("main"), "data-sky", sky);
+	}
+
 	// Temperature and icon next to the date.
 	function showWeather() {
 		var weather = readings.weather || {};
@@ -509,6 +555,8 @@
 		// Without a weather entity there is nothing to show next to the date.
 		byId("weather").style.display = demo || entities.weather ? "inline" : "none";
 		setText("weather-temperature", degrees);
+		sky = skyFor(condition, weather.temperature);
+		showSky();
 
 		if (WEATHER_ICONS.indexOf(condition) < 0) {
 			icon.style.display = "none";
@@ -542,7 +590,7 @@
 
 		theme = next;
 		document.body.className = "theme-" + theme + (theme === "dusk" ? " theme-night" : "");
-		byId("background").src = "images/scene/background" + (theme === "day" ? "" : "-" + theme) + ".svg";
+		showSky();
 		byId("house").src = "images/scene/house" + (dark ? "-night" : "") + ".svg";
 
 		for (i = 0; i < icons.length; i++) {

@@ -13,9 +13,6 @@
 		return;
 	}
 
-	// At this temperature or below, rain and clouds turn into snow. At Christmas
-	// time rain is always snow.
-	var SNOW_BELOW = 2;
 	var TICK_MS = 100;
 
 	var sky = document.getElementById("sky");
@@ -39,19 +36,11 @@
 		return found && icon.style.display !== "none" ? found[1] : "";
 	}
 
-	// From December to Epiphany.
-	function christmasTime() {
-		var today = new Date();
-
-		return today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
-	}
-
+	// index.js decides when the weather means snow.
 	function effect() {
 		var now = condition();
-		var degrees = parseInt(document.getElementById("weather-temperature").textContent, 10);
 
-		if (/snowy/.test(now) || (christmasTime() && /rainy|pouring/.test(now)) ||
-			(degrees <= SNOW_BELOW && /rainy|pouring|cloudy/.test(now))) {
+		if (main.getAttribute("data-sky") === "snow") {
 			return "snow";
 		}
 
@@ -159,7 +148,7 @@
 			}
 		}
 
-		if (!star && night() && !effect() && Math.random() < 0.004) {
+		if (!star && night() && !effect() && /^(clear|partly)$/.test(main.getAttribute("data-sky")) && Math.random() < 0.004) {
 			star = { age: 0, x: 80 + Math.random() * 500, y: 20 + Math.random() * 60, element: create("shooting-star") };
 		}
 		if (star) {
@@ -178,8 +167,6 @@
 			sky.setAttribute("data-effect", name);
 			sky.className = name ? "sky " + name : "sky";
 		}
-
-		main.setAttribute("data-clouds", /cloudy|rainy|pouring|snowy|hail|lightning|fog|exceptional/.test(condition()) ? "many" : "few");
 	}
 
 	// A flash of lightning every now and then.

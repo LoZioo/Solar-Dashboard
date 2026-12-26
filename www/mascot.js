@@ -504,7 +504,11 @@
 		var name;
 
 		if (night()) {
-			names = ["sleep", "sleep", "sleep", "home", "home", "stroll", "stargaze", "repair", "dance"];
+			names = ["sleep", "sleep", "sleep", "home", "home", "stroll", "repair", "dance"];
+			// Stars only show through a fairly clear sky.
+			if (/(sunny|clear-night|partlycloudy(-moon)?)\.svg$/.test(byId("weather-icon").getAttribute("src") || "")) {
+				names.push("stargaze");
+			}
 		} else {
 			names = ["stroll", "stroll", "wave", "home", "home", "sleep", "repair", "dance", "selfie", "exercise", "football"];
 		}

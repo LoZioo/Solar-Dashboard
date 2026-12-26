@@ -525,7 +525,15 @@ button:active {
 	display: none;
 }
 
-[data-clouds="many"] .cloud.more {
+[data-sky="clear"] .cloud.spare {
+	display: none;
+}
+
+[data-sky="partly"] .cloud.more,
+[data-sky="overcast"] .cloud.more,
+[data-sky="storm"] .cloud.more,
+[data-sky="fog"] .cloud.more,
+[data-sky="snow"] .cloud.more {
 	display: block;
 }
 
@@ -543,6 +551,25 @@ button:active {
 
 .theme-dusk .cloud {
 	fill: #5d5488;
+}
+
+/* Grey clouds with bad weather, darker in a storm and at night. */
+body [data-sky="overcast"] .cloud,
+body [data-sky="snow"] .cloud {
+	fill: #e4e9f0;
+}
+
+body [data-sky="storm"] .cloud {
+	fill: #6f7b91;
+}
+
+body.theme-night [data-sky="overcast"] .cloud,
+body.theme-night [data-sky="snow"] .cloud {
+	fill: #555f7d;
+}
+
+body.theme-night [data-sky="storm"] .cloud {
+	fill: #3a4158;
 }
 
 .bird {
