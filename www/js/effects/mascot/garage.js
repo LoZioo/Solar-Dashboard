@@ -94,6 +94,15 @@
 			}), door(false));
 	}
 
+	// A touch on the garage: the car shows up and says hello.
+	ACTIVITIES.honk = function () {
+		return withCar([during(20, function (part, age) {
+			mascot.facing = 1;
+			show(Math.floor(age / 3) % 2 ? "waveA" : "waveB");
+			emit("\u266a", CAR_X + 20, GROUND - 40, age);
+		}), once(hidePuffs)]);
+	};
+
 	ACTIVITIES.workshop = function () {
 		return [walk(INSIDE_X - 8), door(true), once(function () {
 			bench.style.display = "block";
@@ -147,10 +156,6 @@
 		drive("driver", 880, GROUND + 4, CAR_X, GROUND + 4, 46), once(function () {
 			showCar("car", CAR_X, GROUND + 4, flipped);
 			show("harvest");
-		}), walk(mascot.DOOR, ["harvest", "harvest"]), once(function () {
-			element.style.display = "none";
-		}), wait(16), once(function () {
-			show("stand");
-		})]);
+		}), walk(mascot.DOOR, ["harvest", "harvest"])].concat(mascot.enter(), wait(12), mascot.leave()));
 	};
 }());

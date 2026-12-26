@@ -124,6 +124,53 @@ body.theme-night [data-sky="storm"] .cloud {
 	background: rgba(255, 255, 255, 0.85);
 }
 
+/* What the weather leaves on the ground. */
+
+.ground {
+	display: none;
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+	pointer-events: none;
+}
+
+.theme-night .ground {
+	opacity: 0.55;
+}
+
+.theme-dusk .ground {
+	opacity: 0.75;
+}
+
+/* Butterflies of spring and summer, moved by seasons.js. */
+
+.butterfly {
+	display: none;
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 12px;
+	height: 9px;
+	margin-top: -240px;
+}
+
+.butterfly:before,
+.butterfly:after {
+	content: "";
+	position: absolute;
+	top: 0;
+	width: 6px;
+	height: 9px;
+	background: #f2994a;
+	border-radius: 6px 2px 4px 4px;
+}
+
+.butterfly:after {
+	left: 6px;
+	border-radius: 2px 6px 4px 4px;
+}
+
 /* Weather: one tiled layer falls or drifts over the scene, under the readings. */
 
 .sky,

@@ -36,7 +36,7 @@
 	var COOLDOWN_MINUTES = {
 		yawn: 10, trophy: 20, lightsoff: 10, parcels: 10, eggs: 20,
 		mow: 30, visit: 45, sweetheart: 40, gang: 90, snowfight: 20, angel: 20, sneeze: 15, bubbles: 15, juggle: 15, magic: 30, airplane: 15, garden: 240, workshop: 25, carwash: 90, carfix: 120, carcharge: 30, trip: 60, build: 60, treehouse: 45, party: 45, flower: 30, fish: 15, paint: 15, skate: 10, bike: 10, yoga: 15, guitar: 10, dog: 15, cat: 30, kite: 10,
-		icecream: 15, pool: 15, barbecue: 30, campfire: 15, picnic: 45, rainbow: 20, mail: 90, friend: 60, ufo: 120
+		drone: 90, airballoon: 45, hedgehog: 30, laundry: 120, rake: 30, parasol: 30, icecream: 15, pool: 15, barbecue: 30, campfire: 15, picnic: 45, rainbow: 20, mail: 90, friend: 60, ufo: 120
 	};
 	var lastDone = mascot.load("done", {});
 	// When it last rained, for the rainbow.
@@ -88,6 +88,11 @@
 
 		names.push("guitar", "ufo");
 
+		// Hedgehogs sleep through the winter.
+		if (hour >= 18 && window.SEASON !== "winter") {
+			names.push("hedgehog", "hedgehog");
+		}
+
 		if (new Date().getDay() === 5 && hour >= 19) {
 			names.push("party", "party", "party");
 		}
@@ -103,7 +108,17 @@
 
 		names.push("mail", "mow", "flower", "fish", "paint", "skate", "bike", "yoga", "dog", "dog", "cat", "friend", "garden", "garden",
 			"gang", "bubbles", "juggle", "magic", "airplane",
-			"workshop", "carwash", "carfix", "trip");
+			"workshop", "carwash", "carfix", "trip", "drone", "airballoon");
+
+		if (fine()) {
+			names.push("laundry", "laundry");
+			if (window.SEASON === "summer") {
+				names.push("parasol", "parasol");
+			}
+		}
+		if (window.SEASON === "autumn") {
+			names.push("rake", "rake", "rake");
+		}
 
 		// Spare power goes into the car.
 		if (byId("grid-state").className === "state exporting" || parseInt(byId("solar-value").textContent, 10) > 1500) {

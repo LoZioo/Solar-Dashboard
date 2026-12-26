@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+	<ellipse cx="150" cy="377" rx="20" ry="3" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="160" cy="379" rx="10" ry="2" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M138 377 Q145 376 153 376"/>
+	<ellipse cx="248" cy="434" rx="34" ry="7" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="265" cy="439" rx="17" ry="4" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M228 433 Q240 430 253 431"/>
+	<ellipse cx="222" cy="463" rx="18" ry="4" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="231" cy="466" rx="9" ry="3" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M212 462 Q218 461 225 461"/>
+	<ellipse cx="556" cy="412" rx="24" ry="5" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="568" cy="415" rx="12" ry="3" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M542 411 Q550 409 560 410"/>
+	<ellipse cx="590" cy="455" rx="38" ry="8" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="609" cy="461" rx="19" ry="5" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M568 453 Q581 451 596 451"/>
+	<ellipse cx="664" cy="397" rx="30" ry="6" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="679" cy="401" rx="15" ry="4" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M646 396 Q657 394 669 394"/>
+	<ellipse cx="720" cy="378" rx="18" ry="3" fill="#6f9fd0" fill-opacity="0.45"/>
+	<ellipse cx="729" cy="380" rx="9" ry="2" fill="#6f9fd0" fill-opacity="0.45"/>
+	<path fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round" d="M710 378 Q716 377 723 377"/>
+</svg>

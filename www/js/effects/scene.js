@@ -18,6 +18,7 @@
 	var sky = document.getElementById("sky");
 	var fall = document.getElementById("sky-fall");
 	var flash = document.getElementById("sky-flash");
+	var ground = document.getElementById("ground");
 	var main = sky.parentNode;
 	var house = document.getElementById("house");
 	var clouds = [];
@@ -160,12 +161,23 @@
 		}
 	}
 
+	// Rain leaves puddles, snow leaves piles.
+	function showGround(name) {
+		var file = { rain: "puddles", snow: "snowdrifts" }[name];
+
+		if (file) {
+			ground.src = "images/effects/" + file + ".svg";
+		}
+		ground.style.display = file ? "block" : "none";
+	}
+
 	function update() {
 		var name = effect();
 
 		if (sky.getAttribute("data-effect") !== name) {
 			sky.setAttribute("data-effect", name);
 			sky.className = name ? "sky " + name : "sky";
+			showGround(name);
 		}
 	}
 

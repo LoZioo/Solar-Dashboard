@@ -1,6 +1,6 @@
 # Solar-Dashboard
 
-Davide Scalisi ([LoZioo on GitHub](https://github.com/LoZioo)) vibe-coded this project using agentic AI.
+This project was built in close collaboration with agentic AI.
 
 Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard is in development. It reads the data from the Home Assistant REST API. The interface is inspired by the Solplanet app.
 
@@ -53,6 +53,7 @@ The dashboard is in `www/`. There is no build step: `index.html` loads the scrip
 | --- | --- |
 | `js/config.js` | Your settings. |
 | `js/index.js` | Readings on screen, clock, buttons and start of the page. |
+| `js/update.js` | Reload of the page when its files change. |
 | `js/dashboard/` | Home Assistant, texts, cable flows, themes and weather. |
 | `js/effects/` | Sky animations, holiday decorations and the mascot. |
 | `css/` | Styles of the readings and controls, with the styles of the effects in `css/effects/`. |
@@ -83,9 +84,9 @@ The page needs no settings:
 - Clouds, birds, fireflies and the weather are always animated.
 - The scene is decorated for Christmas, New Year, Epiphany, Valentine's Day, Carnival, Easter and Halloween. Add `?holiday=halloween` to the address to try one.
 
-The sky follows the weather entity. Clouds gather when it is partly cloudy. With overcast, rain, storm, fog or snow the sun, the moon and the stars disappear behind a grey sky, and snow also whitens the ground.
+The sky follows the weather entity. Clouds gather when it is partly cloudy. With overcast, rain, storm, fog or snow the sun, the moon and the stars disappear behind a grey sky, and snow also whitens the ground. Rain leaves puddles on the ground, and snow leaves small piles.
 
-The mascot walks around the house, reacts to the weather and the readings, and goes indoors, where the upper windows show what it does. It also reacts to the plant: it dozes off when the battery is low, celebrates a full one, switches lights off when the house uses a lot, sends parcels to the grid and fries eggs on sunny panels. Visitors and hobbies depend on the weather and the hour, happen at random, and are spaced out, with a short rest between one and the next. Touch the mascot and it waves, somersaults or blushes, and too many touches offend it. Touch the house to knock. It wakes up in the morning, runs to bed after midnight, wears pyjamas on Sunday and parties on Friday night. Friends and a sweetheart come to visit. The garage opens onto a workshop and a car, which gets washed, repaired, charged with spare solar power and taken shopping. A vegetable garden, a puppy, a tree house, solar records and medals for a day without grid power build up over time: each device remembers them in its browser. To watch one behaviour, add `?mascot=<name>` to the address, for example `sleep`, `clean`, `football`, `balloon`, `snowman` or `cook`. To try an effect, add `?weather=<condition>`, for example `snowy` or `lightning-rainy`. Snow also replaces rain at Christmas time, from 1 December to 6 January, and at 2° or less all year. The icon next to the date keeps showing the real weather.
+The mascot walks around the house, reacts to the weather and the readings, and goes indoors, where the upper windows show what it does. It also reacts to the plant: it dozes off when the battery is low, celebrates a full one, switches lights off when the house uses a lot, sends parcels to the grid and fries eggs on sunny panels. Visitors and hobbies depend on the weather and the hour, happen at random, and are spaced out, with a short rest between one and the next. Touch the mascot and it waves, somersaults or blushes, and too many touches offend it. Touch the house to knock, or the lawn to call the mascot there. The sun winks, the moon drops a star, a cloud rains on its own, a tree sheds its leaves, the panels tell what they make and the garage honks. A drone delivers parcels, a balloon crosses the sky, a hedgehog passes in the evening, and there is laundry to hang. It wakes up in the morning, runs to bed after midnight, wears pyjamas on Sunday and parties on Friday night. Friends and a sweetheart come to visit. The garage opens onto a workshop and a car, which gets washed, repaired, charged with spare solar power and taken shopping. A vegetable garden, a puppy, a tree house, solar records and medals for a day without grid power build up over time: each device remembers them in its browser. The trees and the fields follow the season: blossom in spring, fruit and sunflowers in summer, red leaves, mushrooms and pumpkins in autumn, snow caps and holly in winter. Add `?season=spring`, `summer`, `autumn` or `winter` to try one. To watch one behaviour, add `?mascot=<name>` to the address, for example `sleep`, `clean`, `football`, `balloon`, `snowman` or `cook`. To try an effect, add `?weather=<condition>`, for example `snowy` or `lightning-rainy`. Snow also replaces rain at Christmas time, from 1 December to 6 January, and at 2° or less all year. The icon next to the date keeps showing the real weather.
 
 ### Token and access
 
@@ -113,6 +114,8 @@ python .\tools\serve.py
 ```
 
 Use `--port` to change the port. Prefer this server to VS Code Live Server on the tablet: the reload script that Live Server adds to the page keeps the tablet CPU busy.
+
+The page reloads by itself after its files change on the server, usually within two minutes. It asks for the date of one file every two seconds, so any HTTP server that sends `Last-Modified` or `ETag` works.
 
 ## Tablet compatibility
 

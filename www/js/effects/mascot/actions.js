@@ -37,7 +37,8 @@
 		"palB palW back blush clockA clockB pajamas lampsA lampsB soil sprouts plants " +
 		"tomatoes harvest kennel kenneldog tree1 tree2 tree3 tree4 recflag medalA medalB pinkA " +
 		"pinkB pinkW pinkSit greenA greenB greenW giveA giveB bubbleA bubbleB juggleA juggleB " +
-		"juggleC magicA magicB plane paperplane sneeze angelA angelB snowball").split(" ");
+		"juggleC magicA magicB plane paperplane sneeze angelA angelB snowball broomA broomB airballoon droneA droneB " +
+		"hedgeA hedgeB squirrelA squirrelB rakeA rakeB heapA heapB parasol").split(" ");
 
 	function create(className, parent) {
 		var created = document.createElement("span");
@@ -48,6 +49,9 @@
 	}
 
 	var stage = document.getElementById("mascot");
+	// The front door while somebody goes through it, behind the mascot.
+	var door = create("front-door", stage);
+	var leaf = create("door-leaf", door);
 	// A butterfly, a ball, a snowman and so on, behind the mascot.
 	var friend = create("sprite", stage);
 	var element = create("sprite", stage);
@@ -235,6 +239,55 @@
 		};
 	}
 
+	// The front door swings, and the mascot goes through it: a few steps up from
+	// the lawn, smaller as it gets further.
+
+	// Where its feet are on the threshold, and how long each part takes.
+	var THRESHOLD = 334;
+	var SWING = 5;
+	var STEPS = 7;
+
+	function swing(open) {
+		return during(SWING, function (part, age) {
+			var way = (age + 1) / SWING;
+
+			door.style.display = "block";
+			leaf.style.webkitTransform = "scaleX(" + (1 - 0.8 * (open ? way : 1 - way)).toFixed(2) + ")";
+			if (!open && age === SWING - 1) {
+				door.style.display = "none";
+			}
+		});
+	}
+
+	// depth goes from 0, on the lawn, to 1, inside.
+	function atDepth(depth, age) {
+		mascot.x = DOOR;
+		mascot.y = Math.round(GROUND - (GROUND - THRESHOLD) * depth);
+		show(age % 4 < 2 ? "walkA" : "walkB");
+		element.style.webkitTransform += " scale(" + (1 - 0.25 * depth).toFixed(2) + ")";
+		element.style.opacity = depth > 0.8 ? "0.6" : "";
+	}
+
+	// Actions for a mascot standing in front of the door.
+	function enter() {
+		return [swing(true), during(STEPS, function (part, age) {
+			atDepth((age + 1) / STEPS, age);
+		}), once(function () {
+			element.style.display = "none";
+			element.style.opacity = "";
+			mascot.y = GROUND;
+		}), swing(false)];
+	}
+
+	// Actions that bring it out again, onto the lawn.
+	function leave() {
+		return [swing(true), during(STEPS, function (part, age) {
+			atDepth(1 - (age + 1) / STEPS, age);
+		}), once(function () {
+			show("stand");
+		}), swing(false)];
+	}
+
 	// Small texts rising from a point: Zs, music notes, steam, hearts.
 	function emit(text, left, top, age) {
 		var i;
@@ -332,6 +385,8 @@
 	mascot.walk = walk;
 	mascot.play = play;
 	mascot.jump = jump;
+	mascot.enter = enter;
+	mascot.leave = leave;
 	mascot.emit = emit;
 	mascot.tidy = tidy;
 	mascot.hidePuffs = hidePuffs;

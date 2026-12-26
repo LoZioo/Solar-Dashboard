@@ -58,18 +58,14 @@
 
 	// The house uses a lot of power: run in and switch the lights off.
 	ACTIVITIES.lightsoff = function () {
-		var actions = [jump(mascot.x, GROUND), walk(DOOR, null, STEP * 3), once(function () {
-			mascot.element.style.display = "none";
-		}), wait(4)];
+		var actions = [jump(mascot.x, GROUND), walk(DOOR, null, STEP * 3)].concat(mascot.enter(), wait(4));
 		var i;
 
 		for (i = 0; i < 2; i++) {
 			actions.push(atWindow(i, ["waveA", "waveB"], 10, 2), atWindow(i, null, 10, 1, "", "dark"), leaveWindow(), wait(3));
 		}
 
-		return actions.concat(once(function () {
-			show("stand");
-		}), play(["sweat"], 20, 1));
+		return actions.concat(mascot.leave(), play(["sweat"], 20, 1));
 	};
 
 	// Exporting: throw parcels of energy to the pole.

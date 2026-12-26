@@ -99,11 +99,8 @@
 
 	// Walk in through the door, do some things at the windows and come out again.
 	function indoors(actions) {
-		return [walk(DOOR), once(function () {
-			element.style.display = "none";
-		}), wait(6)].concat(actions, leaveWindow(), wait(8), once(function () {
-			show("stand");
-		}), play(["waveA", "waveB"], 8, 2));
+		return [walk(DOOR)].concat(mascot.enter(), wait(4), actions, leaveWindow(), wait(6), mascot.leave(),
+			play(["waveA", "waveB"], 8, 2));
 	}
 
 	function sleep() {
@@ -158,7 +155,7 @@
 			var spot;
 
 			for (spot = 320; spot <= 480; spot += 80) {
-				actions.push(play(["wipeA", "wipeB"], 16, 2), walk(spot));
+				actions.push(play(spot === 400 ? ["broomA", "broomB"] : ["wipeA", "wipeB"], 16, 2), walk(spot));
 			}
 
 			actions.push(play(["wipeA", "wipeB"], 16, 2), jump(560, GROUND));
@@ -291,11 +288,8 @@
 		},
 		// Only in a storm: run home.
 		storm: function () {
-			return [jump(mascot.x, GROUND), walk(DOOR, null, STEP * 3), once(function () {
-				element.style.display = "none";
-			}), atWindow(1, ["blink", "stand"], 60, 2), leaveWindow(), once(function () {
-				show("stand");
-			})];
+			return [jump(mascot.x, GROUND), walk(DOOR, null, STEP * 3)].concat(mascot.enter(),
+				atWindow(1, ["blink", "stand"], 60, 2), leaveWindow(), mascot.leave());
 		}
 	};
 

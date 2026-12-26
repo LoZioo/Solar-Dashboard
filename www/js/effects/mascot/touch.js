@@ -1,6 +1,7 @@
 /*
- * A touch on the mascot or on the house. The scene does not take touches: the
- * page listens and works out what was under the finger, so buttons keep working.
+ * A touch on the mascot or on the house; things.js takes the rest. The scene
+ * does not take touches: the page listens and works out what was under the
+ * finger, so buttons keep working.
  */
 
 (function () {
@@ -120,6 +121,8 @@
 			} else if (now >= busyUntil) {
 				react(pick(["hi", "flip", "blush"]));
 			}
+		} else if (mascot.touchThing(x, y)) {
+			return;
 		} else if (now >= busyUntil && x > 250 && x < 580 && y > 100 && y < GROUND) {
 			// Busy outdoors it only waves: going in would break what it is doing.
 			react(element.style.display === "none" || mascot.idle() ? "knock" : "hi");
