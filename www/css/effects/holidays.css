@@ -1,0 +1,48 @@
+/* Holidays, added by holidays.js. Decorations share the coordinates of the scene. */
+
+.decoration {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 800px;
+	height: 380px;
+	margin-top: -206px;
+	pointer-events: none;
+}
+
+.decoration.christmas { background: url(../../images/holidays/christmas.svg); }
+.decoration.lights-a { background: url(../../images/holidays/lights-a.svg); }
+.decoration.lights-b { background: url(../../images/holidays/lights-b.svg); visibility: hidden; }
+.decoration.halloween { background: url(../../images/holidays/halloween.svg); }
+.decoration.easter { background: url(../../images/holidays/easter.svg); }
+.decoration.valentine { background: url(../../images/holidays/valentine.svg); }
+
+.flyer,
+.spark,
+.confetti {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+	pointer-events: none;
+}
+
+.flyer {
+	-webkit-transform: translate3d(-130px, 0, 0);
+}
+
+.flyer.sleigh { width: 120px; height: 44px; background: url(../../images/holidays/sleigh.svg); }
+.flyer.witch { width: 90px; height: 44px; background: url(../../images/holidays/witch.svg); }
+.flyer.befana { width: 90px; height: 48px; background: url(../../images/holidays/befana.svg); }
+.flyer.bat { width: 30px; height: 16px; background: url(../../images/holidays/bat.svg); }
+
+.spark {
+	width: 5px;
+	height: 5px;
+	border-radius: 3px;
+}
+
+.confetti {
+	width: 6px;
+	height: 9px;
+}

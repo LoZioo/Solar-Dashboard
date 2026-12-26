@@ -1,0 +1,47 @@
+/* Times of day: the page colour matches the sky, the night also turns texts light. */
+
+body.theme-dawn {
+	background: #ffe6da;
+}
+
+body.theme-sunset {
+	background: #ffd5b5;
+}
+
+body.theme-night {
+	color: #f2f5ff;
+	background: #17284a;
+}
+
+.theme-night .label,
+.theme-night .state {
+	color: #c6d0ec;
+}
+
+.theme-night .state.discharging {
+	color: #ff9a3d;
+}
+
+.theme-night .state.charging {
+	color: #35d0e8;
+}
+
+.theme-night #battery-state {
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.theme-night .links {
+	stroke: #7785ad;
+}
+
+.theme-sunset .links {
+	stroke: #857f9c;
+}
+
+body.theme-morning {
+	background: #eef4d8;
+}
+
+body.theme-dusk {
+	background: #4a3f6e;
+}

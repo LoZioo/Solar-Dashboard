@@ -1,0 +1,139 @@
+/* The battery state is a badge with an arrow moving in its direction. */
+
+#battery-state {
+	display: table;
+	margin-top: 2px;
+	padding: 1px 8px;
+	background: rgba(255, 255, 255, 0.4);
+	border: 2px solid;
+	border-radius: 8px;
+}
+
+#battery-state.discharging {
+	background: rgba(255, 239, 220, 0.4);
+}
+
+#battery-state.charging {
+	background: rgba(224, 247, 251, 0.4);
+}
+
+/* A real element: the target browser does not animate :before. */
+
+.arrow {
+	display: none;
+	width: 0;
+	height: 0;
+	margin-right: 8px;
+	vertical-align: middle;
+	border-right: 5px solid transparent;
+	border-left: 5px solid transparent;
+}
+
+/* Nothing flows: a still dot takes the place of the arrow. */
+
+.idle .arrow,
+.noData .arrow {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	background: currentColor;
+	border: 0;
+	border-radius: 4px;
+}
+
+.discharging .arrow {
+	display: inline-block;
+	border-top: 7px solid;
+	-webkit-animation: arrow-down 1.8s ease-in-out infinite;
+	animation: arrow-down 1.8s ease-in-out infinite;
+}
+
+.charging .arrow {
+	display: inline-block;
+	border-bottom: 7px solid;
+	-webkit-animation: arrow-up 1.8s ease-in-out infinite;
+	animation: arrow-up 1.8s ease-in-out infinite;
+}
+
+@-webkit-keyframes arrow-down {
+	0%, 100% { -webkit-transform: translate3d(0, -2px, 0); }
+	50% { -webkit-transform: translate3d(0, 0, 0); }
+}
+
+@-webkit-keyframes arrow-up {
+	0%, 100% { -webkit-transform: translate3d(0, 1px, 0); }
+	50% { -webkit-transform: translate3d(0, -1px, 0); }
+}
+
+@keyframes arrow-down {
+	0%, 100% { transform: translate3d(0, -2px, 0); }
+	50% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes arrow-up {
+	0%, 100% { transform: translate3d(0, 1px, 0); }
+	50% { transform: translate3d(0, -1px, 0); }
+}
+
+.battery-gauge {
+	display: inline-block;
+	position: relative;
+	width: 44px;
+	height: 20px;
+	line-height: 20px;
+	margin-left: 4px;
+	overflow: hidden;
+	vertical-align: top;
+	text-align: center;
+	background: #d9f5d9;
+	border-radius: 5px;
+}
+
+/* Positive terminal, outside the gauge because the gauge clips its content. */
+
+.battery-pole {
+	display: inline-block;
+	width: 4px;
+	height: 10px;
+	margin: 5px 0 0 1px;
+	vertical-align: top;
+	background: #d9f5d9;
+	border-radius: 0 3px 3px 0;
+}
+
+.battery-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	background: #16d116;
+	border-radius: 5px 0 0 5px;
+}
+
+/* Yellow when the charge is low, red when it is at the minimum. */
+
+.battery-low .battery-gauge,
+.battery-low .battery-pole {
+	background: #fff0c2;
+}
+
+.battery-low .battery-fill {
+	background: #ffc400;
+}
+
+.battery-empty .battery-gauge,
+.battery-empty .battery-pole {
+	background: #ffdcdc;
+}
+
+.battery-empty .battery-fill {
+	background: #f01818;
+}
+
+.battery-level {
+	position: relative;
+	font-size: 0.9375rem;
+	font-weight: bold;
+	color: #000000;
+}

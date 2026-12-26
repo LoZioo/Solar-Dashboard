@@ -1,0 +1,211 @@
+/*
+ * CSS constraints of the minimum target, Android 4.2.2 stock browser (WebKit 534.30):
+ * - No flexbox (except the old -webkit-box), grid, calc(), vw or vmin.
+ * - Use -webkit-transform instead of the unprefixed property.
+ * - Unprefixed transition is missing. The -webkit- variant is untested.
+ * - The layout is landscape only, 800 x 480. It stays complete down to 800 x 432.
+ */
+
+html {
+	height: 100%;
+	font-size: 16px;
+}
+
+body {
+	height: 100%;
+	margin: 0;
+	font-family: sans-serif;
+	color: #222630;
+	background: #e6f5fd;
+}
+
+/* A white page until the images of the current theme are ready. */
+
+.loading body {
+	background: #ffffff;
+}
+
+.loading .dashboard {
+	visibility: hidden;
+}
+
+h2,
+p {
+	margin: 0;
+}
+
+/* Layout: top readings follow the top edge, the scene stays centered. */
+
+.dashboard {
+	/* The stock browser does not know <main> and would leave it inline. */
+	display: block;
+	position: relative;
+	width: 800px;
+	height: 100%;
+	min-height: 432px;
+	margin: 0 auto;
+	overflow: hidden;
+}
+
+.background {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+}
+
+.scene {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -206px;
+}
+
+/* Dashed connectors between the readings and the scene. */
+
+.links {
+	position: absolute;
+	top: 0;
+	left: 0;
+	fill: none;
+	stroke: #a9b2bf;
+	stroke-width: 4px;
+	stroke-dasharray: 8px, 5px;
+}
+
+/* Status */
+
+.status {
+	display: none;
+	position: absolute;
+	white-space: nowrap;
+	top: 80px;
+	left: 16px;
+	padding: 5px 10px;
+	font-size: 0.9375rem;
+	color: #a94f00;
+	background: #ffefdc;
+	border-radius: 8px;
+}
+
+.dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 8px;
+	vertical-align: middle;
+	background: currentColor;
+	border-radius: 4px;
+}
+
+/* Readings */
+
+.reading {
+	position: absolute;
+	white-space: nowrap;
+}
+
+.reading-solar {
+	top: 12px;
+	left: 16px;
+}
+
+.reading-load {
+	top: 10px;
+	left: 300px;
+	width: 200px;
+	text-align: center;
+}
+
+.reading-grid {
+	top: 10px;
+	right: 16px;
+	text-align: right;
+}
+
+.reading-battery {
+	bottom: 12px;
+	left: 16px;
+}
+
+/* Bottom center: the time above the date and the weather. */
+.reading-clock {
+	bottom: 7px;
+	left: 300px;
+	width: 200px;
+	text-align: center;
+}
+
+.reading-clock .label {
+	font-size: 1.25rem;
+	line-height: 22px;
+}
+
+.weather {
+	margin-left: 12px;
+}
+
+.weather img {
+	margin: -3px 4px 0 0;
+	vertical-align: middle;
+}
+
+.reading-clock .value {
+	margin: 0 auto;
+	font-size: 3.25rem;
+	line-height: 52px;
+}
+
+/* With the system bar visible there is less room under the cables. */
+@media (max-height: 460px) {
+	.reading-clock .label {
+		font-size: 1.0625rem;
+		line-height: 18px;
+	}
+
+	.reading-clock .value {
+		font-size: 2.75rem;
+		line-height: 44px;
+	}
+}
+
+.label {
+	font-size: 1.0625rem;
+	font-weight: normal;
+	line-height: 24px;
+	color: #55555f;
+}
+
+.label img {
+	vertical-align: top;
+}
+
+/* As wide as its text, so the connectors can be measured against it. */
+
+.reading-grid .value {
+	margin-left: auto;
+}
+
+.reading-load .value {
+	margin: 0 auto;
+}
+
+.value {
+	display: table;
+	font-size: 1.875rem;
+	font-weight: bold;
+	line-height: 1.2;
+}
+
+.state {
+	font-size: 0.875rem;
+	color: #55555f;
+}
+
+.state.discharging {
+	color: #f57c00;
+}
+
+.state.charging {
+	color: #00b8d4;
+}

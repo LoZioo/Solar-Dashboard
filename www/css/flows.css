@@ -1,0 +1,45 @@
+/* Power lines, shown when power is flowing */
+
+.flow {
+	display: none;
+}
+
+/* The cables are still SVG. The segments moving on them are boxes animated with
+   translate3d, which the tablet moves without drawing the page again. */
+
+.track {
+	fill: none;
+	stroke: #a3e2ec;
+	stroke-width: 4;
+}
+
+.segments {
+	width: 800px;
+	height: 380px;
+	pointer-events: none;
+}
+
+.segment {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 4px;
+	margin-top: -2px;
+	background: #00b8d4;
+}
+
+.clip {
+	position: absolute;
+	overflow: hidden;
+	width: 4px;
+}
+
+/* Orange: the energy is drawn from the battery or the grid. */
+
+.warm .track {
+	stroke: #ffd2a6;
+}
+
+.warm .segment {
+	background: #f57c00;
+}

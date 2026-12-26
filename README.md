@@ -45,12 +45,25 @@ Close the window to stop streaming. The viewer writes debug logs to the terminal
 
 On the rooted Miia MT-700A, the viewer can use LLVM for Windows with ARM support and LLD to compile a temporary capture program. It reads the active framebuffer and compresses the image before sending it over USB. The viewer checks for `clang.exe` under `%ProgramFiles%\LLVM\bin` and falls back to `screencap` if fast capture is unavailable.
 
+## Project layout
+
+The dashboard is in `www/`. There is no build step: `index.html` loads the scripts in order.
+
+| Path | Content |
+| --- | --- |
+| `js/config.js` | Your settings. |
+| `js/index.js` | Readings on screen, clock, buttons and start of the page. |
+| `js/dashboard/` | Home Assistant, texts, cable flows, themes and weather. |
+| `js/effects/` | Sky animations, holiday decorations and the mascot. |
+| `css/` | Styles of the readings and controls, with the styles of the effects in `css/effects/`. |
+| `images/` | Graphics. |
+
 ## Configure the dashboard
 
-Copy the example file, then edit `www/config.js`. Git ignores it. Without this file the dashboard shows an alert and reloads when you press OK.
+Copy the example file, then edit `www/js/config.js`. Git ignores it. Without this file the dashboard shows an alert and reloads when you press OK.
 
 ```powershell
-Copy-Item .\www\config.example.js .\www\config.js
+Copy-Item .\www\js\config.example.js .\www\js\config.js
 ```
 
 The settings are in two groups, `api` and `dashboard`. The `api` group describes your Home Assistant.

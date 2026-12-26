@@ -28,7 +28,7 @@
 	var plane = null;
 	var star = null;
 
-	// The condition is the name of the icon that index.js shows.
+	// The condition is the name of the icon that weather.js shows.
 	function condition() {
 		var icon = document.getElementById("weather-icon");
 		var found = /([a-z-]+)\.svg$/.exec(icon.getAttribute("src") || "");
@@ -36,7 +36,7 @@
 		return found && icon.style.display !== "none" ? found[1] : "";
 	}
 
-	// index.js decides when the weather means snow.
+	// weather.js decides when the weather means snow.
 	function effect() {
 		var now = condition();
 

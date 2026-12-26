@@ -8,7 +8,14 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 	<title>Solar Dashboard</title>
-	<link rel="stylesheet" href="index.css">
+	<link rel="stylesheet" href="css/index.css">
+	<link rel="stylesheet" href="css/battery.css">
+	<link rel="stylesheet" href="css/controls.css">
+	<link rel="stylesheet" href="css/flows.css">
+	<link rel="stylesheet" href="css/themes.css">
+	<link rel="stylesheet" href="css/effects/scene.css">
+	<link rel="stylesheet" href="css/effects/holidays.css">
+	<link rel="stylesheet" href="css/effects/mascot.css">
 </head>
 <body>
 	<main class="dashboard">
@@ -116,10 +123,20 @@
 	</main>
 
 	<!-- Your settings: copy config.example.js to config.js. -->
-	<script src="config.js"></script>
-	<script src="index.js"></script>
-	<script src="scene.js"></script>
-	<script src="holidays.js"></script>
-	<script src="mascot.js"></script>
+	<script src="js/config.js"></script>
+	<script src="js/dashboard/common.js"></script>
+	<script src="js/dashboard/demo.js"></script>
+	<script src="js/dashboard/i18n.js"></script>
+	<script src="js/dashboard/flows.js"></script>
+	<script src="js/dashboard/theme.js"></script>
+	<script src="js/dashboard/weather.js"></script>
+	<script src="js/dashboard/home-assistant.js"></script>
+	<script src="js/index.js"></script>
+	<script src="js/effects/scene.js"></script>
+	<script src="js/effects/holidays.js"></script>
+	<script src="js/effects/mascot/actions.js"></script>
+	<script src="js/effects/mascot/activities.js"></script>
+	<script src="js/effects/mascot/flag.js"></script>
+	<script src="js/effects/mascot/mascot.js"></script>
 </body>
 </html>

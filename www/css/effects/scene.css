@@ -1,0 +1,225 @@
+/* The sky behind the house, in the coordinates of the 800 x 480 background. */
+
+.cloud,
+.bird,
+.firefly,
+.plane,
+.shooting-star {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+	pointer-events: none;
+}
+
+.cloud {
+	fill: #ffffff;
+	opacity: 0.85;
+}
+
+.cloud.more {
+	display: none;
+}
+
+[data-sky="clear"] .cloud.spare {
+	display: none;
+}
+
+[data-sky="partly"] .cloud.more,
+[data-sky="overcast"] .cloud.more,
+[data-sky="storm"] .cloud.more,
+[data-sky="fog"] .cloud.more,
+[data-sky="snow"] .cloud.more {
+	display: block;
+}
+
+.theme-dawn .cloud {
+	fill: #fff0f2;
+}
+
+.theme-sunset .cloud {
+	fill: #ffdccb;
+}
+
+.theme-night .cloud {
+	fill: #31406a;
+}
+
+.theme-dusk .cloud {
+	fill: #5d5488;
+}
+
+/* Grey clouds with bad weather, darker in a storm and at night. */
+body [data-sky="overcast"] .cloud,
+body [data-sky="snow"] .cloud {
+	fill: #e4e9f0;
+}
+
+body [data-sky="storm"] .cloud {
+	fill: #6f7b91;
+}
+
+body.theme-night [data-sky="overcast"] .cloud,
+body.theme-night [data-sky="snow"] .cloud {
+	fill: #555f7d;
+}
+
+body.theme-night [data-sky="storm"] .cloud {
+	fill: #3a4158;
+}
+
+.bird {
+	display: none;
+	width: 7px;
+	height: 7px;
+	border-top: 2px solid #55607a;
+	border-right: 2px solid #55607a;
+	border-radius: 0 7px 0 0;
+}
+
+.bird:after {
+	content: "";
+	position: absolute;
+	top: -2px;
+	left: 9px;
+	width: 7px;
+	height: 7px;
+	border-top: 2px solid #55607a;
+	border-left: 2px solid #55607a;
+	border-radius: 7px 0 0 0;
+}
+
+.firefly {
+	display: none;
+	width: 4px;
+	height: 4px;
+	background: #f4ff8a;
+	border-radius: 2px;
+}
+
+.plane {
+	width: 18px;
+	height: 3px;
+	background: #9aa4b8;
+	border-radius: 2px;
+}
+
+.plane:after {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: 10px;
+	width: 3px;
+	height: 6px;
+	background: #9aa4b8;
+}
+
+.plane.blink {
+	background: #f05050;
+}
+
+.shooting-star {
+	width: 34px;
+	height: 2px;
+	background: rgba(255, 255, 255, 0.85);
+}
+
+/* Weather: one tiled layer falls or drifts over the scene, under the readings. */
+
+.sky,
+.sky-fall,
+.sky-flash {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 800px;
+	height: 100%;
+	pointer-events: none;
+}
+
+.sky {
+	overflow: hidden;
+}
+
+.sky-fall {
+	display: none;
+}
+
+.sky.rain .sky-fall,
+.sky.snow .sky-fall,
+.sky.hail .sky-fall,
+.sky.wind .sky-fall {
+	display: block;
+	top: -200px;
+	height: 680px;
+}
+
+.sky.rain .sky-fall {
+	top: -400px;
+	width: 1000px;
+	height: 880px;
+	background-image: url(../../images/effects/rain.svg);
+	-webkit-animation: slant 1.4s linear infinite;
+	animation: slant 1.4s linear infinite;
+}
+
+.sky.hail .sky-fall {
+	background-image: url(../../images/effects/hail.svg);
+	-webkit-animation: fall 0.6s linear infinite;
+	animation: fall 0.6s linear infinite;
+}
+
+.sky.snow .sky-fall {
+	background-image: url(../../images/effects/snow.svg);
+	-webkit-animation: fall 6s linear infinite;
+	animation: fall 6s linear infinite;
+}
+
+.sky.wind .sky-fall {
+	top: 0;
+	left: -200px;
+	width: 1000px;
+	height: 100%;
+	background-image: url(../../images/effects/wind.svg);
+	-webkit-animation: drift 2.5s linear infinite;
+	animation: drift 2.5s linear infinite;
+}
+
+.sky.fog {
+	background: rgba(225, 232, 240, 0.4);
+}
+
+.sky-flash {
+	display: none;
+	background: rgba(255, 255, 255, 0.7);
+}
+
+@-webkit-keyframes fall {
+	from { -webkit-transform: translate3d(0, 0, 0); }
+	to { -webkit-transform: translate3d(0, 200px, 0); }
+}
+
+@-webkit-keyframes slant {
+	from { -webkit-transform: translate3d(0, 0, 0); }
+	to { -webkit-transform: translate3d(-200px, 400px, 0); }
+}
+
+@-webkit-keyframes drift {
+	from { -webkit-transform: translate3d(0, 0, 0); }
+	to { -webkit-transform: translate3d(200px, 0, 0); }
+}
+
+@keyframes fall {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(0, 200px, 0); }
+}
+
+@keyframes slant {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(-200px, 400px, 0); }
+}
+
+@keyframes drift {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(200px, 0, 0); }
+}

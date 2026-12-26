@@ -1,5 +1,5 @@
 /*
- * Decorations and visitors for the holidays. ES5 only. It runs before mascot.js,
+ * Decorations and visitors for the holidays. ES5 only. It runs before the mascot,
  * which wears the hat of the holiday. Open the page with ?holiday=<name> to try one:
  * christmas, newyear, epiphany, valentine, carnival, easter or halloween.
  */
