@@ -101,8 +101,8 @@ stop_listener() {
 	[ -f "$PID_FILE" ] || return 0
 	pid=$(cat "$PID_FILE")
 
-	# After a reboot the number may belong to another process.
-	case "$(cat "/proc/$pid/cmdline" 2>/dev/null)" in
+	# After a reboot the number may belong to another process, or to this one.
+	[ "$pid" != "$$" ] && case "$(cat "/proc/$pid/cmdline" 2>/dev/null)" in
 		*navbar-hider.sh*)
 			ps | while read -r user child parent rest; do
 				[ "$parent" = "$pid" ] && kill "$child" 2>/dev/null

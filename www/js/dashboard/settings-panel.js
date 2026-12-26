@@ -14,12 +14,16 @@
 
 	var byId = dashboard.byId;
 	var preferences = dashboard.preferences;
-	var TABS = ["look", "motion", "connection", "info"];
+	var TABS = ["look", "motion", "connection", "tablet", "info"];
+	// The entity with the battery level of this tablet: none until it is typed.
+	var BATTERY_KEY = "battery-entity";
 	// Choices that need the page to start again.
 	var RELOAD = ["animations", "mascot", "decorations", "weather", "poll"];
 
 	var tab = TABS[0];
 	var reloadNeeded = false;
+	// The battery level shown in the Tablet tab.
+	var batteryShown = "";
 
 	function text(key) {
 		return dashboard.text(key);
@@ -53,6 +57,42 @@
 		return row(text(key), choices(key, [text("yes"), text("no")], true));
 	}
 
+	function batteryEntity() {
+		try {
+			return window.localStorage.getItem(BATTERY_KEY) || "";
+		} catch (error) {
+			return "";
+		}
+	}
+
+	// Ask Home Assistant for the level, and draw it when it comes.
+	function readBattery() {
+		var entity = batteryEntity();
+
+		batteryShown = dashboard.MISSING;
+		if (!entity) {
+			return;
+		}
+
+		dashboard.request("/api/states/" + encodeURIComponent(entity), function (status, data) {
+			var level = data ? parseFloat(data.state) : NaN;
+
+			if (entity !== batteryEntity()) {
+				return;
+			}
+			if (status === 200 && isFinite(level)) {
+				batteryShown = Math.round(level) + "%";
+			} else if (status === 404) {
+				batteryShown = text("entityMissing");
+			} else if (status !== 200) {
+				batteryShown = text("offline");
+			}
+			if (byId("settings").className === "settings open" && tab === "tablet") {
+				draw();
+			}
+		});
+	}
+
 	// A value with its name above it.
 	function fact(label, value) {
 		return '<div class="settings-fact"><span>' + escape(label) + "</span><strong>" + escape(value) + "</strong></div>";
@@ -79,6 +119,11 @@
 		connection: function () {
 			return row(text("poll"), choices("poll", ["5 s", "10 s", "30 s", "60 s"])) +
 				row("Token", button("token", "delete", text("remove")) + button("token", "change", text("change")));
+		},
+		tablet: function () {
+			return row(text("batterySensor"), '<span class="settings-value wide">' +
+					escape(batteryEntity() || dashboard.MISSING) + "</span>" + button("sensor", "change", text("change"))) +
+				row(text("batteryLevel"), '<span class="settings-value">' + escape(batteryShown) + "</span>");
 		},
 		info: function () {
 			var updated = new Date(document.lastModified);
@@ -113,6 +158,9 @@
 	var ACTIONS = {
 		tab: function (value) {
 			tab = value;
+			if (tab === "tablet") {
+				readBattery();
+			}
 		},
 		language: function (value) {
 			dashboard.setLanguage(value);
@@ -124,6 +172,24 @@
 
 			preferences.set("theme", next);
 			dashboard.setFixedTheme(next);
+		},
+		sensor: function () {
+			var typed = window.prompt(text("askSensor"), batteryEntity());
+
+			if (typed === null) {
+				return;
+			}
+			typed = typed.replace(/\s+/g, "").toLowerCase();
+			if (typed && !/^(sensor|input_number)\.[a-z0-9_]+$/.test(typed)) {
+				window.alert(text("wrongSensor"));
+				return;
+			}
+			try {
+				window.localStorage.setItem(BATTERY_KEY, typed);
+			} catch (error) {
+				// Without storage it cannot be kept.
+			}
+			readBattery();
 		},
 		token: function (value) {
 			var typed = "";

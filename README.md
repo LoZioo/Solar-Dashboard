@@ -95,6 +95,7 @@ The gear button opens the settings, which each device keeps in its own browser:
 | Look | Language, theme (automatic or one time of day) and the vehicle in the garage. |
 | Animations | All, reduced or none. Mascot, holiday decorations and animated weather on or off. Use fewer animations to lighten an old tablet. |
 | Connection | Seconds between two readings (5 by default) and access token of Home Assistant. |
+| Tablet | Entity with the battery level of the tablet, none by default. See [battery-reporter](tools/battery-reporter/README.md). |
 | Info | Time of the last reading and date of the dashboard. |
 
 Changes to animations and connection apply when the window is closed, by reloading the page.
@@ -140,6 +141,10 @@ On other tablets, check that `screencap` returns RGBA pixels and the ADB shell i
 ## System bar button
 
 The stock browser cannot hide the Android system bar, so the dashboard button relies on a small script on the tablet. See [navbar-hider](tools/navbar-hider/README.md) to install it.
+
+## Battery charge
+
+A script on the tablet can report its battery level to Home Assistant, so that an automation switches the charger off and on. See [battery-reporter](tools/battery-reporter/README.md) to install it.
 
 ## License
 
