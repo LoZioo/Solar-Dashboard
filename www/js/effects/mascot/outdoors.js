@@ -41,9 +41,9 @@
 	stage.insertBefore(seat, stage.firstChild);
 
 	// Someone walking from one place to another.
-	function arrive(name, from, to, ticks) {
+	function arrive(name, from, to, ticks, feet) {
 		return during(ticks, function (part, age) {
-			showFriend(name + (Math.floor(age / 2) % 2 ? "A" : "B"), from + (to - from) * (part + 1 / ticks), GROUND, to < from);
+			showFriend(name + (Math.floor(age / 2) % 2 ? "A" : "B"), from + (to - from) * (part + 1 / ticks), feet || GROUND, to < from);
 		});
 	}
 
@@ -79,22 +79,24 @@
 	// Seeds for the birds in winter.
 	ACTIVITIES.feed = function () {
 		var at = mascot.FEEDER.x;
+		// The feeder stands on the lawn, below the ground line.
+		var low = mascot.FEEDER.y;
 
-		return [walk(at + 34), play(["waterA", "waterB"], 20, 3), once(function () {
+		return [walk(at + 34), jump(at + 34, low + 4), play(["waterA", "waterB"], 20, 3), once(function () {
 			mascot.save("fed", mascot.today());
 			mascot.showFeeder();
 		}), walk(at + 90), during(70, function (part, age) {
 			var way = Math.min(1, part * 3);
 
 			// Two birds come down and peck.
-			showFriend(age % 8 < 4 ? "birdA" : "birdB", at - 140 + 130 * way, 60 + 274 * way);
-			showFront(age % 10 < 5 ? "birdB" : "birdA", at + 160 - 146 * way, 70 + 262 * way, true);
+			showFriend(age % 8 < 4 ? "birdA" : "birdB", at - 140 + 130 * way, 60 + (low - 72) * way);
+			showFront(age % 10 < 5 ? "birdB" : "birdA", at + 160 - 146 * way, 70 + (low - 84) * way, true);
 			mascot.facing = -1;
 			show(Math.floor(age / 10) % 2 ? "blink" : "stand");
 		}), during(20, function (part, age) {
-			showFriend(age % 2 ? "birdA" : "birdB", at - 10 - 200 * part, 334 - 300 * part, true);
-			showFront(age % 2 ? "birdB" : "birdA", at + 14 + 220 * part, 332 - 300 * part);
-		}), once(tidy)];
+			showFriend(age % 2 ? "birdA" : "birdB", at - 10 - 200 * part, low - 12 - 300 * part, true);
+			showFront(age % 2 ? "birdB" : "birdA", at + 14 + 220 * part, low - 14 - 300 * part);
+		}), once(tidy), jump(null, GROUND)];
 	};
 
 	// Down the lawn on the sled, then pull it back.
@@ -176,10 +178,12 @@
 	// The sweetheart leaves a letter in the mailbox.
 	ACTIVITIES.letter = function () {
 		var at = mascot.MAILBOX.x;
+		var low = mascot.MAILBOX.y + 6;
 
-		return [walk(360), arrive("pink", -60, at - 6, 36), play(["blink"], 10, 1), once(function () {
+		return [walk(360), arrive("pink", 840, at + 6, 30, low), play(["blink"], 10, 1), once(function () {
 			mascot.showMailbox(true);
-		}), arrive("pink", at - 6, -60, 30), once(tidy), play(["stand"], 8, 1), walk(at + 32), once(function () {
+		}), arrive("pink", at + 6, 840, 30, low), once(tidy), play(["stand"], 8, 1), walk(at - 34),
+			jump(at - 34, low), once(function () {
 			mascot.showMailbox(false);
 		}), during(60, function (part, age) {
 			mascot.facing = 1;

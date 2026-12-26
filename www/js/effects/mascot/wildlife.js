@@ -26,8 +26,8 @@
 	var OWL = { x: 682, y: 288 };
 	var FROG = { x: 556, y: 382 };
 	var NEST = { x: 100, y: 278 };
-	var MAILBOX = { x: 134, y: 343 };
-	var FEEDER = { x: 66, y: 346 };
+	var MAILBOX = { x: 636, y: 428 };
+	var FEEDER = { x: 222, y: 436 };
 
 	var owl = keep();
 	var nest = keep();

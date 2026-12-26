@@ -57,14 +57,14 @@
 	};
 
 	ACTIVITIES.pool = function () {
-		var spot = between(560, 640);
+		var spot = between(700, 715);
 
 		return [once(function () {
 			showFront("pool", spot, GROUND + 2);
 		}), walk(spot - 40), jump(spot, GROUND), during(90, function (part, age) {
 			mascot.facing = 1;
 			show(Math.floor(age / 8) % 2 ? "swimA" : "swimB");
-		}), jump(spot - 60, GROUND), once(tidy), play(["stand", "blink"], 8, 2)];
+		}), jump(spot + 50, GROUND), once(tidy), play(["stand", "blink"], 8, 2)];
 	};
 
 	ACTIVITIES.barbecue = function () {
@@ -79,7 +79,7 @@
 	};
 
 	ACTIVITIES.campfire = function () {
-		var spot = between(560, 620);
+		var spot = between(690, 705);
 
 		return [walk(spot), during(140, function (part, age) {
 			mascot.facing = 1;
@@ -89,7 +89,7 @@
 	};
 
 	ACTIVITIES.picnic = function () {
-		var spot = between(560, 640);
+		var spot = between(700, 720);
 
 		return [walk(spot), once(function () {
 			showFront("blanket", spot, GROUND + 2);

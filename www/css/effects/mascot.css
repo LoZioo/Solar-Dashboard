@@ -186,16 +186,11 @@
 
 .sails {
 	position: absolute;
-	top: -14px;
-	left: -13px;
-	width: 0;
-	height: 0;
-	border: 14px solid transparent;
-	border-top-color: #e0453a;
-	border-right-color: #ffd34d;
-	border-bottom-color: #4d7fd6;
-	border-left-color: #4caf50;
-	border-radius: 14px;
+	top: -15px;
+	left: -14px;
+	width: 32px;
+	height: 32px;
+	background: url(../../images/effects/pinwheel.svg) no-repeat;
 }
 
 @-webkit-keyframes spin {
