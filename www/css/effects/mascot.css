@@ -137,6 +137,72 @@
 	border-radius: 11px;
 }
 
+/* The frozen pond and the bench of outdoors.js. */
+
+.ice-rink {
+	display: none;
+	position: absolute;
+	top: 358px;
+	left: 195px;
+	width: 290px;
+	height: 14px;
+	background: #bfe2f7;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+}
+
+.park-bench {
+	display: none;
+	position: absolute;
+	top: 340px;
+	width: 68px;
+	height: 6px;
+	background: #a9744a;
+	box-shadow: 0 12px 0 0 #8a5a3b;
+}
+
+.park-bench:after {
+	content: "";
+	position: absolute;
+	top: 12px;
+	left: 6px;
+	width: 48px;
+	height: 14px;
+	border: solid #4a5568;
+	border-width: 0 4px;
+}
+
+/* The pinwheel of wildlife.js. */
+
+.pinwheel {
+	position: absolute;
+	top: 318px;
+	left: 644px;
+	width: 3px;
+	height: 44px;
+	margin-top: 8px;
+	background: #8a93a3;
+}
+
+.sails {
+	position: absolute;
+	top: -14px;
+	left: -13px;
+	width: 0;
+	height: 0;
+	border: 14px solid transparent;
+	border-top-color: #e0453a;
+	border-right-color: #ffd34d;
+	border-bottom-color: #4d7fd6;
+	border-left-color: #4caf50;
+	border-radius: 14px;
+}
+
+@-webkit-keyframes spin {
+	from { -webkit-transform: rotate(0deg); }
+	to { -webkit-transform: rotate(360deg); }
+}
+
 /* The washing line of chores.js. */
 
 .washing-line {

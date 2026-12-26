@@ -38,7 +38,9 @@
 		"tomatoes harvest kennel kenneldog tree1 tree2 tree3 tree4 recflag medalA medalB pinkA " +
 		"pinkB pinkW pinkSit greenA greenB greenW giveA giveB bubbleA bubbleB juggleA juggleB " +
 		"juggleC magicA magicB plane paperplane sneeze angelA angelB snowball broomA broomB airballoon droneA droneB " +
-		"hedgeA hedgeB squirrelA squirrelB rakeA rakeB heapA heapB parasol").split(" ");
+		"hedgeA hedgeB squirrelA squirrelB rakeA rakeB heapA heapB parasol owlA owlB snailA snailB frogA frogB " +
+		"nestA nestB chickA chickB birdA birdB feeder feederfull sled glideA glideB bookA bookB lantern stall " +
+		"mailbox mailflag letter trainer table").split(" ");
 
 	function create(className, parent) {
 		var created = document.createElement("span");

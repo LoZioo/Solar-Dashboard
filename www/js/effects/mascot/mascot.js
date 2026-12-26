@@ -36,7 +36,7 @@
 	var COOLDOWN_MINUTES = {
 		yawn: 10, trophy: 20, lightsoff: 10, parcels: 10, eggs: 20,
 		mow: 30, visit: 45, sweetheart: 40, gang: 90, snowfight: 20, angel: 20, sneeze: 15, bubbles: 15, juggle: 15, magic: 30, airplane: 15, garden: 240, workshop: 25, carwash: 90, carfix: 120, carcharge: 30, trip: 60, build: 60, treehouse: 45, party: 45, flower: 30, fish: 15, paint: 15, skate: 10, bike: 10, yoga: 15, guitar: 10, dog: 15, cat: 30, kite: 10,
-		drone: 90, airballoon: 45, hedgehog: 30, laundry: 120, rake: 30, parasol: 30, icecream: 15, pool: 15, barbecue: 30, campfire: 15, picnic: 45, rainbow: 20, mail: 90, friend: 60, ufo: 120
+		pedal: 20, dinner: 180, feed: 120, sled: 20, icerink: 30, bench: 30, lemonade: 90, letter: 180, drone: 90, airballoon: 45, hedgehog: 30, laundry: 120, rake: 30, parasol: 30, icecream: 15, pool: 15, barbecue: 30, campfire: 15, picnic: 45, rainbow: 20, mail: 90, friend: 60, ufo: 120
 	};
 	var lastDone = mascot.load("done", {});
 	// When it last rained, for the rainbow.
@@ -78,8 +78,34 @@
 			names.push("snowfight", "snowfight", "angel", "angel", "sweetheart");
 		}
 
+		// Snow is for the sled and the ice, winter for feeding the birds.
+		if (!night()) {
+			if (weather() === "snow") {
+				names.push("sled", "sled", "icerink", "icerink");
+			}
+			if (window.SEASON === "winter" && !raining()) {
+				names.push("feed");
+			}
+		}
+
 		if (!dry) {
 			return;
+		}
+
+		if (/battery-(low|empty)/.test(byId("battery-label").className)) {
+			names.push("pedal", "pedal", "pedal");
+		}
+		if (hour >= 19 && hour < 23 && byId("grid-state").className !== "state importing") {
+			names.push("dinner", "dinner");
+		}
+		if (/theme-(sunset|dusk|night)/.test(document.body.className)) {
+			names.push("bench", "bench");
+		}
+		if (hour >= 8 && hour < 20) {
+			names.push("letter");
+		}
+		if (window.SEASON === "summer" && fine() && hour >= 11 && hour < 19) {
+			names.push("lemonade", "lemonade");
 		}
 
 		if (hour >= 9 && hour < 23) {
