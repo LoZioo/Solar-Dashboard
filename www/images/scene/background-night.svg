@@ -10,12 +10,8 @@
 		</linearGradient>
 	</defs>
 
-	<!-- Sky and clouds -->
+	<!-- Sky -->
 	<path fill="url(#sky)" d="M0 0 H800 V480 H0 Z"/>
-	<path fill="#31406a" fill-opacity="0.85" transform="translate(248 60) scale(0.9)" d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/>
-	<path fill="#31406a" fill-opacity="0.85" transform="translate(440 84) scale(1)" d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/>
-	<path fill="#31406a" fill-opacity="0.85" transform="translate(636 164) scale(0.75)" d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/>
-	<path fill="#31406a" fill-opacity="0.85" transform="translate(96 190) scale(0.8)" d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/>
 
 	<!-- Stars and moon -->
 	<circle cx="130" cy="30" r="1.5" fill="#ffffff" fill-opacity="0.8"/>

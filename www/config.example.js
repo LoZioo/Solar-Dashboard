@@ -39,6 +39,15 @@ window.DASHBOARD_CONFIG = {
 
 		// true: the theme changes by itself during the day, also after a theme was
 		// chosen with the arrows. false: it only changes with the arrows.
-		autoTheme: true
+		autoTheme: true,
+
+		// The strolling mascot and the waving flag. false saves some processor time.
+		mascot: true,
+
+		// Moving clouds, birds, rain, snow and so on. false saves some processor time.
+		sceneEffects: true,
+
+		// Decorations for Christmas, Halloween and other holidays.
+		holidays: true
 	}
 };

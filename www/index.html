@@ -14,6 +14,15 @@
 	<main class="dashboard">
 		<img class="background" id="background" width="800" height="480" alt="">
 
+		<!-- Sky behind the house, moved by scene.js. The "more" clouds come with bad weather. -->
+		<div class="cloud" style="-webkit-transform: translate3d(248px, 60px, 0); transform: translate3d(248px, 60px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="86" height="32" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+		<div class="cloud" style="-webkit-transform: translate3d(440px, 84px, 0); transform: translate3d(440px, 84px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="96" height="36" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+		<div class="cloud" style="-webkit-transform: translate3d(668px, 164px, 0); transform: translate3d(668px, 164px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="77" height="29" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+		<div class="cloud" style="-webkit-transform: translate3d(96px, 190px, 0); transform: translate3d(96px, 190px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="77" height="29" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+		<div class="cloud more" style="-webkit-transform: translate3d(20px, 96px, 0); transform: translate3d(20px, 96px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="115" height="43" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+		<div class="cloud more" style="-webkit-transform: translate3d(360px, 140px, 0); transform: translate3d(360px, 140px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="125" height="47" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+		<div class="cloud more" style="-webkit-transform: translate3d(580px, 40px, 0); transform: translate3d(580px, 40px, 0)"><svg xmlns="http://www.w3.org/2000/svg" width="106" height="40" viewBox="-2 -4 96 36"><path d="M0 30 Q-2 16 14 16 Q18 0 36 2 Q50 -4 60 12 Q80 8 82 22 Q94 24 92 30 Z"/></svg></div>
+
 		<!-- Scene: house and devices. Each active cable is a track with moving segments. -->
 		<img class="scene" id="house" width="800" height="380" alt="">
 		<svg class="scene" xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
@@ -40,6 +49,9 @@
 			<path id="link-solar"/>
 			<path id="link-grid"/>
 		</svg>
+
+		<!-- Weather over the scene, driven by scene.js. -->
+		<div class="sky" id="sky"><div class="sky-fall" id="sky-fall"></div><div class="sky-flash" id="sky-flash"></div></div>
 
 		<!-- Shown only when the data is not arriving. -->
 		<p class="status" id="status"><span class="dot"></span><span id="status-text"></span></p>
@@ -98,10 +110,16 @@
 		<div class="actions">
 			<button type="button" class="action-button" id="refresh-button" aria-label="Aggiorna"><img id="icon-refresh" src="images/icons/refresh.svg" width="32" height="32" alt=""></button>
 		</div>
+
+		<!-- Moved by mascot.js. -->
+		<div class="mascot" id="mascot"></div>
 	</main>
 
 	<!-- Your settings: copy config.example.js to config.js. -->
 	<script src="config.js"></script>
 	<script src="index.js"></script>
+	<script src="scene.js"></script>
+	<script src="holidays.js"></script>
+	<script src="mascot.js"></script>
 </body>
 </html>

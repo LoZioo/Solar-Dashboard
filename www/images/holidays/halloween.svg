@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
+	<path fill="none" stroke="#c9cede" stroke-width="1" stroke-linecap="round" d="M258 170 L298 170"/>
+	<path fill="none" stroke="#c9cede" stroke-width="1" stroke-linecap="round" d="M258 170 L294 190"/>
+	<path fill="none" stroke="#c9cede" stroke-width="1" stroke-linecap="round" d="M258 170 L276 204"/>
+	<path fill="none" stroke="#c9cede" stroke-width="1" stroke-linecap="round" d="M258 170 V208"/>
+	<path fill="none" stroke="#c9cede" stroke-width="1" stroke-linecap="round" d="M258 194 Q274 196 282 184 Q284 176 284 170"/>
+	<path fill="none" stroke="#c9cede" stroke-width="1" stroke-linecap="round" d="M258 182 Q268 184 271 177 Q272 173 272 170"/>
+	<g transform="translate(232 334) scale(1.1)">
+	<ellipse cx="0" cy="-11" rx="15" ry="11" fill="#f08030"/>
+	<ellipse cx="0" cy="-11" rx="7" ry="11" fill="#f59a45"/>
+	<path fill="#4f7a3a" d="M-2 -21 l1 -6 h4 l-1 6 z"/>
+	<path fill="#3a1f10" d="M-9 -15 l4 -4 l3 5 z M9 -15 l-4 -4 l-3 5 z M-9 -8 l5 2 l4 -3 l4 3 l5 -2 l-5 6 h-8 z"/>
+	</g>
+	<g transform="translate(262 334) scale(0.7)">
+	<ellipse cx="0" cy="-11" rx="15" ry="11" fill="#f08030"/>
+	<ellipse cx="0" cy="-11" rx="7" ry="11" fill="#f59a45"/>
+	<path fill="#4f7a3a" d="M-2 -21 l1 -6 h4 l-1 6 z"/>
+	<path fill="#3a1f10" d="M-9 -15 l4 -4 l3 5 z M9 -15 l-4 -4 l-3 5 z M-9 -8 l5 2 l4 -3 l4 3 l5 -2 l-5 6 h-8 z"/>
+	</g>
+	<g transform="translate(448 334) scale(0.9)">
+	<ellipse cx="0" cy="-11" rx="15" ry="11" fill="#f08030"/>
+	<ellipse cx="0" cy="-11" rx="7" ry="11" fill="#f59a45"/>
+	<path fill="#4f7a3a" d="M-2 -21 l1 -6 h4 l-1 6 z"/>
+	<path fill="#3a1f10" d="M-9 -15 l4 -4 l3 5 z M9 -15 l-4 -4 l-3 5 z M-9 -8 l5 2 l4 -3 l4 3 l5 -2 l-5 6 h-8 z"/>
+	</g>
+	<g transform="translate(586 336) scale(1)">
+	<ellipse cx="0" cy="-11" rx="15" ry="11" fill="#f08030"/>
+	<ellipse cx="0" cy="-11" rx="7" ry="11" fill="#f59a45"/>
+	<path fill="#4f7a3a" d="M-2 -21 l1 -6 h4 l-1 6 z"/>
+	<path fill="#3a1f10" d="M-9 -15 l4 -4 l3 5 z M9 -15 l-4 -4 l-3 5 z M-9 -8 l5 2 l4 -3 l4 3 l5 -2 l-5 6 h-8 z"/>
+	</g>
+</svg>

@@ -440,6 +440,326 @@ button:active {
 	opacity: 0.6;
 }
 
+/* The mascot shares the coordinates of the scene, and never takes a touch. */
+
+.mascot {
+	display: none;
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 800px;
+	height: 380px;
+	margin-top: -206px;
+	pointer-events: none;
+}
+
+.sprite {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 72px;
+	height: 72px;
+	background: url(images/mascot/clawd.svg) no-repeat;
+}
+
+.mascot-window {
+	display: none;
+	position: absolute;
+	top: 182px;
+	width: 26px;
+	overflow: hidden;
+	background: #ffd27a;
+}
+
+.mascot-window .sprite {
+	top: -7px;
+	left: -9px;
+	-webkit-transform: scale(0.6);
+	-webkit-transform-origin: 0 0;
+	transform: scale(0.6);
+	transform-origin: 0 0;
+}
+
+.mascot-window.dark {
+	background: #232c4d;
+}
+
+.mascot-window.tv {
+	background: #9fc4ff;
+}
+
+.mascot-window.tv.low {
+	background: #6f93d8;
+}
+
+.puff {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	font-weight: bold;
+	color: #7d97ee;
+}
+
+/* The sky behind the house, in the coordinates of the 800 x 480 background. */
+
+.cloud,
+.bird,
+.firefly,
+.plane,
+.shooting-star {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+	pointer-events: none;
+}
+
+.cloud {
+	fill: #ffffff;
+	opacity: 0.85;
+}
+
+.cloud.more {
+	display: none;
+}
+
+[data-clouds="many"] .cloud.more {
+	display: block;
+}
+
+.theme-dawn .cloud {
+	fill: #fff0f2;
+}
+
+.theme-sunset .cloud {
+	fill: #ffdccb;
+}
+
+.theme-night .cloud {
+	fill: #31406a;
+}
+
+.theme-dusk .cloud {
+	fill: #5d5488;
+}
+
+.bird {
+	display: none;
+	width: 7px;
+	height: 7px;
+	border-top: 2px solid #55607a;
+	border-right: 2px solid #55607a;
+	border-radius: 0 7px 0 0;
+}
+
+.bird:after {
+	content: "";
+	position: absolute;
+	top: -2px;
+	left: 9px;
+	width: 7px;
+	height: 7px;
+	border-top: 2px solid #55607a;
+	border-left: 2px solid #55607a;
+	border-radius: 7px 0 0 0;
+}
+
+.firefly {
+	display: none;
+	width: 4px;
+	height: 4px;
+	background: #f4ff8a;
+	border-radius: 2px;
+}
+
+.plane {
+	width: 18px;
+	height: 3px;
+	background: #9aa4b8;
+	border-radius: 2px;
+}
+
+.plane:after {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: 10px;
+	width: 3px;
+	height: 6px;
+	background: #9aa4b8;
+}
+
+.plane.blink {
+	background: #f05050;
+}
+
+.shooting-star {
+	width: 34px;
+	height: 2px;
+	background: rgba(255, 255, 255, 0.85);
+}
+
+/* Holidays, added by holidays.js. Decorations share the coordinates of the scene. */
+
+.decoration {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 800px;
+	height: 380px;
+	margin-top: -206px;
+	pointer-events: none;
+}
+
+.decoration.christmas { background: url(images/holidays/christmas.svg); }
+.decoration.lights-a { background: url(images/holidays/lights-a.svg); }
+.decoration.lights-b { background: url(images/holidays/lights-b.svg); visibility: hidden; }
+.decoration.halloween { background: url(images/holidays/halloween.svg); }
+.decoration.easter { background: url(images/holidays/easter.svg); }
+.decoration.valentine { background: url(images/holidays/valentine.svg); }
+
+.flyer,
+.spark,
+.confetti {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	margin-top: -240px;
+	pointer-events: none;
+}
+
+.flyer {
+	-webkit-transform: translate3d(-130px, 0, 0);
+}
+
+.flyer.sleigh { width: 120px; height: 44px; background: url(images/holidays/sleigh.svg); }
+.flyer.witch { width: 90px; height: 44px; background: url(images/holidays/witch.svg); }
+.flyer.befana { width: 90px; height: 48px; background: url(images/holidays/befana.svg); }
+.flyer.bat { width: 30px; height: 16px; background: url(images/holidays/bat.svg); }
+
+.spark {
+	width: 5px;
+	height: 5px;
+	border-radius: 3px;
+}
+
+.confetti {
+	width: 6px;
+	height: 9px;
+}
+
+/* Weather: one tiled layer falls or drifts over the scene, under the readings. */
+
+.sky,
+.sky-fall,
+.sky-flash {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 800px;
+	height: 100%;
+	pointer-events: none;
+}
+
+.sky {
+	overflow: hidden;
+}
+
+.sky-fall {
+	display: none;
+}
+
+.sky.rain .sky-fall,
+.sky.snow .sky-fall,
+.sky.hail .sky-fall,
+.sky.wind .sky-fall {
+	display: block;
+	top: -200px;
+	height: 680px;
+}
+
+.sky.rain .sky-fall {
+	top: -400px;
+	width: 1000px;
+	height: 880px;
+	background-image: url(images/effects/rain.svg);
+	-webkit-animation: slant 1.4s linear infinite;
+	animation: slant 1.4s linear infinite;
+}
+
+.sky.hail .sky-fall {
+	background-image: url(images/effects/hail.svg);
+	-webkit-animation: fall 0.6s linear infinite;
+	animation: fall 0.6s linear infinite;
+}
+
+.sky.snow .sky-fall {
+	background-image: url(images/effects/snow.svg);
+	-webkit-animation: fall 6s linear infinite;
+	animation: fall 6s linear infinite;
+}
+
+.sky.wind .sky-fall {
+	top: 0;
+	left: -200px;
+	width: 1000px;
+	height: 100%;
+	background-image: url(images/effects/wind.svg);
+	-webkit-animation: drift 2.5s linear infinite;
+	animation: drift 2.5s linear infinite;
+}
+
+.sky.fog {
+	background: rgba(225, 232, 240, 0.4);
+}
+
+.sky-flash {
+	display: none;
+	background: rgba(255, 255, 255, 0.7);
+}
+
+@-webkit-keyframes fall {
+	from { -webkit-transform: translate3d(0, 0, 0); }
+	to { -webkit-transform: translate3d(0, 200px, 0); }
+}
+
+@-webkit-keyframes slant {
+	from { -webkit-transform: translate3d(0, 0, 0); }
+	to { -webkit-transform: translate3d(-200px, 400px, 0); }
+}
+
+@-webkit-keyframes drift {
+	from { -webkit-transform: translate3d(0, 0, 0); }
+	to { -webkit-transform: translate3d(200px, 0, 0); }
+}
+
+@keyframes fall {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(0, 200px, 0); }
+}
+
+@keyframes slant {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(-200px, 400px, 0); }
+}
+
+@keyframes drift {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(200px, 0, 0); }
+}
+
+.flag-slice {
+	position: absolute;
+	top: 20px;
+	width: 7px;
+	height: 28px;
+	background-repeat: no-repeat;
+	-webkit-background-size: 42px 28px;
+	background-size: 42px 28px;
+}
+
 /* Power lines, shown when power is flowing */
 
 .flow {

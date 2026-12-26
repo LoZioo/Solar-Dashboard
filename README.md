@@ -69,6 +69,11 @@ The `dashboard` group describes the page.
 | `language` | `en`, `it` | Language until someone taps the flag. The tablet remembers that choice. |
 | `theme` | `auto`, `dawn`, `morning`, `day`, `sunset`, `dusk`, `night` | Theme when the page opens. |
 | `autoTheme` | `true`, `false` | Change the theme by itself during the day. With `false`, only the arrows change it. |
+| `mascot` | `true`, `false` | Show the Claude Code mascot and wave the flag. With `false`, the tablet uses less processor time. |
+| `holidays` | `true`, `false` | Decorate the scene for Christmas, New Year, Epiphany, Valentine's Day, Carnival, Easter and Halloween. Add `?holiday=halloween` to the address to try one. |
+| `sceneEffects` | `true`, `false` | Animate clouds, birds, fireflies and the weather: rain, snow, hail, wind, fog and lightning. |
+
+The mascot walks around the house, reacts to the weather and the readings, and goes indoors, where the upper windows show what it does. To watch one behaviour, add `?mascot=<name>` to the address, for example `sleep`, `clean`, `football`, `balloon`, `snowman` or `cook`. To try an effect, add `?weather=<condition>`, for example `snowy` or `lightning-rainy`. Snow also replaces rain at Christmas time, from 1 December to 6 January, and at 2° or less all year. The icon next to the date keeps showing the real weather.
 
 ### Token and access
 
