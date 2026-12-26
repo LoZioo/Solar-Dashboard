@@ -107,8 +107,12 @@ Someone comes to the house.
 | `letter` | The sweetheart leaves a letter in the mailbox. |
 | `mail`, `drone` | A parcel arrives by postman or by drone. |
 | `airballoon` | A hot air balloon crosses the sky. |
-| `cat` | Gets a cat down from the roof. |
+| `cat` | Gets the cat down from the roof. |
 | `ufo` | A flying saucer tries to take it away. |
+
+### The cat
+
+A grey cat lives around the house on its own. It climbs the garage, the roof, the utility pole, a tree and the kennel, walks about the lawn and the vegetable garden, washes, hunts and naps. It sleeps more at night, goes under the roof in the rain or snow, and meows when touched.
 
 ## 7. Garage and car
 

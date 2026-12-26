@@ -21,6 +21,10 @@
 	background: url(../../images/mascot/clawd.svg) no-repeat;
 }
 
+.sprite.pet-cat {
+	background-image: url(../../images/mascot/cat.svg);
+}
+
 .mascot-window {
 	display: none;
 	position: absolute;
