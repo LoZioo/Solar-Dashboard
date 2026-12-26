@@ -4,6 +4,16 @@ This project was built in close collaboration with agentic AI.
 
 Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard is in development. It reads the data from the Home Assistant REST API. The interface is inspired by the Solplanet app.
 
+| Dawn in spring | Morning in winter |
+| --- | --- |
+| ![Dashboard at dawn in spring](images/dawn.png) | ![Dashboard on a winter morning](images/morning.png) |
+| **Day in summer** | **Sunset in autumn** |
+| ![Dashboard by day in summer](images/day.png) | ![Dashboard at sunset in autumn](images/sunset.png) |
+| **Evening in summer** | **Christmas night** |
+| ![Dashboard on a summer evening](images/evening.png) | ![Dashboard on a snowy Christmas night](images/night.png) |
+
+The screenshots show sample readings, rendered at 800 × 480 in a desktop browser.
+
 The repository includes a Windows tool to view and control an Android tablet over USB. The reference device is a Miia MT-700A running Android 4.2.2 with the stock Android browser.
 
 ## USB setup on Windows
