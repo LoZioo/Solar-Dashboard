@@ -58,6 +58,7 @@ The settings are in two groups, `api` and `dashboard`. The `api` group describes
 | Key | Meaning |
 | --- | --- |
 | `url` | Home Assistant address. Use the IP address: old tablets cannot resolve `.local` names. Leave it empty when Home Assistant serves the dashboard. |
+| `pollSeconds` | Seconds between two readings. The default is 5. Keep 5 or more on old tablets. |
 | `entities` | Entity IDs of the solar, grid, battery and house powers, the battery level and the weather. `loadPower` and `weather` are optional. |
 | `gridPositive` | `import` or `export`: what a positive grid power means. |
 | `batteryPositive` | `discharge` or `charge`: what a positive battery power means. |

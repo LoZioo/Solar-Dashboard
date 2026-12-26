@@ -39,7 +39,7 @@
 
 	// The token is typed once on each device and kept by its browser, never in a file.
 	var TOKEN_KEY = "ha-token";
-	var POLL_INTERVAL_MS = 5000;
+	var POLL_INTERVAL_MS = (api.pollSeconds > 0 ? api.pollSeconds : 5) * 1000;
 	var REQUEST_TIMEOUT_MS = 10000;
 	// Charge percentages at which the battery turns yellow and red.
 	var BATTERY_LOW = 20;
