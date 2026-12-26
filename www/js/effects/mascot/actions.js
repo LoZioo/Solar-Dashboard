@@ -8,7 +8,8 @@
 
 	var config = window.DASHBOARD_CONFIG;
 
-	if (!config) {
+	// Without window.Mascot the other files of the mascot do nothing.
+	if (!config || !window.Dashboard.preferences.mascot()) {
 		return;
 	}
 

@@ -9,8 +9,6 @@ window.DASHBOARD_CONFIG = {
 	// Leave empty when Home Assistant serves the dashboard.
 	url: "http://homeassistant.local:8123",
 
-	// Seconds between two readings. Old tablets need 5 or more.
-	pollSeconds: 5,
 	entities: {
 		solarPower: "sensor.inverter_pv_power",
 		gridPower: "sensor.inverter_grid_power",

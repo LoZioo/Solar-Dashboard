@@ -91,7 +91,9 @@
 
 		return [once(function () {
 			flipped = false;
-			vehicle = choice || (Math.random() < 0.5 ? "car" : "moto");
+			var wanted = window.Dashboard.preferences.get("vehicle");
+
+			vehicle = choice || (wanted !== "random" ? wanted : Math.random() < 0.5 ? "car" : "moto");
 			car.className = vehicle === "moto" ? "car moto" : "car";
 		}), walk(440), door(true), drive("car", INSIDE_X, inside, CAR_X, GROUND + 4, 14)].concat(actions,
 			drive("car", CAR_X, GROUND + 4, INSIDE_X, inside, 14), once(function () {

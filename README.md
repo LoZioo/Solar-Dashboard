@@ -82,12 +82,22 @@ The settings describe your Home Assistant. Everything else is automatic.
 | Key | Meaning |
 | --- | --- |
 | `url` | Home Assistant address. Use the IP address: old tablets cannot resolve `.local` names. Leave it empty when Home Assistant serves the dashboard. |
-| `pollSeconds` | Seconds between two readings. The default is 5. Keep 5 or more on old tablets. |
 | `entities` | Entity IDs of the solar, grid, battery and house powers, the battery level and the weather. `loadPower` and `weather` are optional. |
 | `gridPositive` | `import` or `export`: what a positive grid power means. |
 | `batteryPositive` | `discharge` or `charge`: what a positive battery power means. |
 
-The page needs no settings. The language follows the device until someone taps the flag. The colours follow the time of day, and the sky follows the weather entity. The trees and the fields follow the season, the scene is decorated for the holidays, and a mascot lives around the house. Touch things to get an answer.
+The page works without touching any setting. The language follows the device until someone taps the flag. The colours follow the time of day, and the sky follows the weather entity. The trees and the fields follow the season, the scene is decorated for the holidays, and a mascot lives around the house. Touch things to get an answer.
+
+The gear button opens the settings, which each device keeps in its own browser:
+
+| Tab | Settings |
+| --- | --- |
+| Look | Language, theme (automatic or one time of day) and the vehicle in the garage. |
+| Animations | All, reduced or none. Mascot, holiday decorations and animated weather on or off. Use fewer animations to lighten an old tablet. |
+| Connection | Seconds between two readings (5 by default) and access token of Home Assistant. |
+| Info | Time of the last reading and date of the dashboard. |
+
+Changes to animations and connection apply when the window is closed, by reloading the page.
 
 The guides describe it all:
 

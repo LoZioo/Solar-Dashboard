@@ -8,9 +8,11 @@
 
 	var config = window.DASHBOARD_CONFIG;
 
-	if (!config) {
+	if (!config || window.Dashboard.preferences.get("decorations") === "off") {
 		return;
 	}
+
+	var still = window.Dashboard.preferences.still();
 
 	var TICK_MS = 100;
 	var COLORS = ["#ff5a5a", "#ffd34d", "#5ad26a", "#4db8ff", "#e8739e"];
@@ -140,6 +142,17 @@
 
 	if (name === "carnival") {
 		addPieces(24, "confetti");
+	}
+
+	// Without animations only the decorations that stand still remain.
+	if (still) {
+		for (i = 0; i < flyers.length; i++) {
+			flyers[i].element.style.display = "none";
+		}
+		for (i = 0; i < pieces.length; i++) {
+			pieces[i].element.style.display = "none";
+		}
+		return;
 	}
 
 	var burst = { age: 0, x: 200, y: 90 };

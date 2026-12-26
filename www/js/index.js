@@ -144,11 +144,15 @@
 
 		byId("navbar-button").setAttribute("aria-label", dashboard.text("systemBar"));
 		byId("refresh-button").setAttribute("aria-label", dashboard.text("refresh"));
+		byId("settings-button").setAttribute("aria-label", dashboard.text("settings"));
+		byId("settings-close").setAttribute("aria-label", dashboard.text("close"));
 		document.documentElement.lang = language;
 		showClock();
 		render();
 		dashboard.showStatus();
 	}
+
+	dashboard.translate = translate;
 
 	byId("language-button").addEventListener("click", function () {
 		dashboard.switchLanguage();

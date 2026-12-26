@@ -56,7 +56,7 @@
 		decorate();
 	}
 
-	if (season === "spring" || season === "summer") {
+	if (!window.Dashboard.preferences.still() && (season === "spring" || season === "summer")) {
 		for (i = 0; i < SPOTS.length; i++) {
 			butterflies.push(document.createElement("span"));
 			butterflies[i].className = "butterfly";

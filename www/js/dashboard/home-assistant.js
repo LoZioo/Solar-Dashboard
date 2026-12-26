@@ -20,7 +20,7 @@
 
 	// The token is typed once on each device and kept by its browser, never in a file.
 	var TOKEN_KEY = "ha-token";
-	var POLL_INTERVAL_MS = (config.pollSeconds > 0 ? config.pollSeconds : 5) * 1000;
+	var POLL_INTERVAL_MS = Number(dashboard.preferences.get("poll")) * 1000;
 	var REQUEST_TIMEOUT_MS = 10000;
 
 	var token = "";
@@ -179,7 +179,7 @@
 
 			request("/api/states/" + encodeURIComponent(entities[names[index]]), function (status, data) {
 				if (status === 401) {
-					if (askToken("Home Assistant refused the token. Paste a valid one:")) {
+					if (askToken(dashboard.text("refusedToken"))) {
 						poll();
 					} else {
 						problem = "noToken";
@@ -206,7 +206,7 @@
 		receive = listener;
 		token = readToken();
 
-		if (!token && !askToken("Paste your Home Assistant long-lived access token:")) {
+		if (!token && !askToken(dashboard.text("askToken"))) {
 			problem = "noToken";
 			showStatus();
 			return;
@@ -216,5 +216,10 @@
 	}
 
 	dashboard.connect = connect;
+	// An empty value deletes the token.
+	dashboard.saveToken = saveToken;
+	dashboard.lastReading = function () {
+		return lastReading;
+	};
 	dashboard.showStatus = showStatus;
 }());

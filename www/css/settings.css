@@ -1,0 +1,264 @@
+/* Settings: a card over the scene, in the style of the dashboard. */
+
+.settings {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 10;
+	width: 800px;
+	height: 100%;
+	background: rgba(20, 32, 56, 0.45);
+}
+
+.settings.open {
+	display: block;
+}
+
+.settings-window {
+	position: absolute;
+	top: 50%;
+	left: 80px;
+	width: 640px;
+	height: 384px;
+	margin-top: -192px;
+	background: #ffffff;
+	border-radius: 18px;
+	box-shadow: 0 6px 0 rgba(20, 32, 56, 0.18);
+}
+
+.settings-title {
+	height: 56px;
+	padding-left: 60px;
+	line-height: 56px;
+	font-size: 24px;
+	background: url(../images/icons/settings.svg) 18px 12px no-repeat;
+}
+
+.settings-close {
+	position: absolute;
+	top: 6px;
+	right: 10px;
+	width: 46px;
+	height: 46px;
+	padding: 0;
+	font-size: 22px;
+	color: #3d4a5c;
+	background: #eef2f7;
+	border: 0;
+	border-radius: 23px;
+}
+
+.settings-tabs {
+	height: 46px;
+	padding: 0 16px;
+	border-bottom: 2px solid #e3e9f0;
+}
+
+.settings-tabs button {
+	float: left;
+	width: 152px;
+	height: 46px;
+	padding: 0;
+	font-size: 17px;
+	color: #6b7587;
+	background: transparent;
+	border: 0;
+	border-bottom: 4px solid transparent;
+}
+
+.settings-tabs button.selected {
+	font-weight: bold;
+	color: #222630;
+	border-bottom-color: #00b8d4;
+}
+
+.settings-body {
+	padding: 10px 24px 0;
+}
+
+.settings-row {
+	overflow: hidden;
+	height: 56px;
+	line-height: 56px;
+}
+
+.settings-label {
+	float: left;
+	font-size: 18px;
+}
+
+.settings-control {
+	float: right;
+}
+
+.settings-control button {
+	min-width: 60px;
+	height: 44px;
+	margin-left: 6px;
+	padding: 0 14px;
+	font-size: 16px;
+	vertical-align: middle;
+	color: #3d4a5c;
+	background: #eef2f7;
+	border: 0;
+	border-radius: 10px;
+}
+
+.settings-control button.selected {
+	font-weight: bold;
+	color: #ffffff;
+	background: #0097b2;
+}
+
+.settings-value {
+	display: inline-block;
+	overflow: hidden;
+	min-width: 130px;
+	margin-left: 6px;
+	line-height: 44px;
+	text-align: center;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+}
+
+.settings-value.wide {
+	max-width: 330px;
+}
+
+/* Info, centred: Clawd, who made it, two facts side by side and the notice. */
+
+.settings-info {
+	text-align: center;
+}
+
+.settings-clawd {
+	width: 72px;
+	height: 56px;
+	margin: 0 auto;
+	background: url(../images/mascot/clawd.svg) 0 -16px no-repeat;
+}
+
+.settings-author {
+	margin-top: 6px;
+	font-size: 18px;
+	font-weight: bold;
+}
+
+.settings-link {
+	display: inline-block;
+	height: 36px;
+	padding-left: 32px;
+	line-height: 36px;
+	font-size: 16px;
+	color: #0097b2;
+	text-decoration: none;
+	background: url(../images/icons/github.svg) 0 6px no-repeat;
+}
+
+.settings-facts {
+	overflow: hidden;
+	margin-top: 8px;
+	padding: 10px 0;
+	border-top: 2px solid #e3e9f0;
+	border-bottom: 2px solid #e3e9f0;
+}
+
+.settings-fact {
+	float: left;
+	width: 50%;
+}
+
+.settings-fact span {
+	display: block;
+	font-size: 13px;
+	color: #6b7587;
+}
+
+.settings-fact strong {
+	display: block;
+	margin-top: 2px;
+	font-size: 17px;
+}
+
+.settings-notice {
+	margin-top: 10px;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7587;
+}
+
+.settings-note {
+	position: absolute;
+	right: 0;
+	bottom: 10px;
+	left: 0;
+	text-align: center;
+	font-size: 14px;
+	color: #6b7587;
+}
+
+/* At night the card turns dark, as the sky does. */
+
+.theme-night .settings-window {
+	background: #22355f;
+}
+
+.theme-night .settings-title {
+	background-image: url(../images/icons/settings-night.svg);
+}
+
+.theme-night .settings-facts {
+	border-color: #3a4f7e;
+}
+
+.theme-night .settings-tabs {
+	border-bottom-color: #3a4f7e;
+}
+
+.theme-night .settings-close,
+.theme-night .settings-control button {
+	color: #f2f5ff;
+	background: #324878;
+}
+
+.theme-night .settings-control button.selected {
+	background: #0097b2;
+}
+
+.theme-night .settings-link {
+	color: #5fd4ea;
+	background-image: url(../images/icons/github-night.svg);
+}
+
+.theme-night .settings-fact span,
+.theme-night .settings-notice,
+.theme-night .settings-tabs button,
+.theme-night .settings-note {
+	color: #c6d0ec;
+}
+
+.theme-night .settings-tabs button.selected {
+	color: #ffffff;
+}
+
+/* Reduced or no animations: cables keep their colour, without moving parts. */
+
+.still .segments,
+.still .sky-fall,
+.still .sky-flash,
+.no-weather .sky-fall,
+.no-weather .sky-flash {
+	display: none !important;
+}
+
+.still .grid-arrows span {
+	opacity: 1;
+	-webkit-animation: none !important;
+}
+
+.still .state .arrow {
+	-webkit-animation: none !important;
+	animation: none !important;
+}

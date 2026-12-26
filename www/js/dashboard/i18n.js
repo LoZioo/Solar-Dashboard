@@ -24,6 +24,36 @@
 			grid: "Grid",
 			battery: "Battery",
 			refresh: "Refresh",
+			settings: "Settings",
+			language: "Language",
+			theme: "Theme",
+			vehicle: "Vehicle",
+			random: "Random",
+			car: "Car",
+			moto: "Motorcycle",
+			animations: "Animations",
+			all: "All",
+			reduced: "Reduced",
+			none: "None",
+			mascot: "Mascot",
+			decorations: "Holiday decorations",
+			weather: "Animated weather",
+			yes: "Yes",
+			no: "No",
+			poll: "Read every",
+			change: "Change",
+			remove: "Delete",
+			lastReading: "Last reading",
+			madeBy: "Made by",
+			unofficial: "This is an unofficial project, not affiliated with or endorsed by Anthropic. Claude and the Claude Code mascot, Clawd, belong to Anthropic, and the license of the project does not cover them.",
+			pageDate: "Dashboard version",
+			onClose: "Changes apply when you close.",
+			askToken: "Paste your Home Assistant long-lived access token:",
+			refusedToken: "Home Assistant refused the token. Paste a valid one:",
+			confirmToken: "Delete the token from this device?",
+			tabs: ["Look", "Animations", "Connection", "Info"],
+			themes: ["Automatic", "Dawn", "Morning", "Day", "Sunset", "Dusk", "Night"],
+			close: "Close",
 			noData: "No data",
 			idle: "Idle",
 			importing: "Importing",
@@ -43,6 +73,36 @@
 			grid: "Rete",
 			battery: "Batteria",
 			refresh: "Aggiorna",
+			settings: "Impostazioni",
+			language: "Lingua",
+			theme: "Tema",
+			vehicle: "Veicolo",
+			random: "A caso",
+			car: "Auto",
+			moto: "Moto",
+			animations: "Animazioni",
+			all: "Tutte",
+			reduced: "Ridotte",
+			none: "Nessuna",
+			mascot: "Mascotte",
+			decorations: "Addobbi delle feste",
+			weather: "Meteo animato",
+			yes: "Sì",
+			no: "No",
+			poll: "Lettura ogni",
+			change: "Cambia",
+			remove: "Cancella",
+			lastReading: "Ultima lettura",
+			madeBy: "Creata da",
+			unofficial: "Progetto non ufficiale, non affiliato ad Anthropic n\u00e9 approvato da Anthropic. Claude e la mascotte di Claude Code, Clawd, appartengono ad Anthropic e la licenza del progetto non li copre.",
+			pageDate: "Versione della dashboard",
+			onClose: "Le modifiche si applicano alla chiusura.",
+			askToken: "Incolla il token di accesso di lunga durata di Home Assistant:",
+			refusedToken: "Home Assistant ha rifiutato il token. Incollane uno valido:",
+			confirmToken: "Cancellare il token da questo dispositivo?",
+			tabs: ["Aspetto", "Animazioni", "Connessione", "Info"],
+			themes: ["Automatico", "Alba", "Mattina", "Giorno", "Tramonto", "Crepuscolo", "Notte"],
+			close: "Chiudi",
 			noData: "Nessun dato",
 			idle: "Inattiva",
 			importing: "Prelievo",
@@ -90,8 +150,12 @@
 		return language;
 	};
 
-	dashboard.switchLanguage = function () {
-		language = language === "it" ? "en" : "it";
+	dashboard.setLanguage = function (name) {
+		language = name === "it" ? "it" : "en";
 		saveLanguage();
+	};
+
+	dashboard.switchLanguage = function () {
+		dashboard.setLanguage(language === "it" ? "en" : "it");
 	};
 }());

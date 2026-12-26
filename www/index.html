@@ -11,6 +11,7 @@
 	<link rel="stylesheet" href="css/index.css">
 	<link rel="stylesheet" href="css/battery.css">
 	<link rel="stylesheet" href="css/controls.css">
+	<link rel="stylesheet" href="css/settings.css">
 	<link rel="stylesheet" href="css/flows.css">
 	<link rel="stylesheet" href="css/themes.css">
 	<link rel="stylesheet" href="css/effects/scene.css">
@@ -126,15 +127,28 @@
 
 		<div class="actions">
 			<button type="button" class="action-button" id="refresh-button" aria-label="Aggiorna"><img id="icon-refresh" src="images/icons/refresh.svg" width="32" height="32" alt=""></button>
+			<button type="button" class="action-button" id="settings-button" aria-label="Impostazioni"><img id="icon-settings" src="images/icons/settings.svg" width="32" height="32" alt=""></button>
 		</div>
 
 		<!-- Moved by mascot.js. -->
 		<div class="mascot" id="mascot"></div>
+
+		<!-- Opened by the gear, closed by the cross or by a touch outside the window. -->
+		<div class="settings" id="settings">
+			<div class="settings-window" id="settings-window">
+				<h2 class="settings-title" data-text="settings">Impostazioni</h2>
+				<button type="button" class="settings-close" id="settings-close" aria-label="Chiudi">&#10005;</button>
+				<div class="settings-tabs" id="settings-tabs"></div>
+				<div class="settings-body" id="settings-body"></div>
+				<p class="settings-note" id="settings-note" data-text="onClose">Le modifiche si applicano alla chiusura.</p>
+			</div>
+		</div>
 	</main>
 
 	<!-- Your settings: copy config.example.js to config.js. -->
 	<script src="js/config.js"></script>
 	<script src="js/dashboard/common.js"></script>
+	<script src="js/dashboard/preferences.js"></script>
 	<script src="js/dashboard/i18n.js"></script>
 	<script src="js/dashboard/flows.js"></script>
 	<script src="js/dashboard/theme.js"></script>
@@ -142,6 +156,7 @@
 	<script src="js/dashboard/sky-lights.js"></script>
 	<script src="js/dashboard/home-assistant.js"></script>
 	<script src="js/index.js"></script>
+	<script src="js/dashboard/settings-panel.js"></script>
 	<script src="js/effects/scene.js"></script>
 	<script src="js/effects/holidays.js"></script>
 	<script src="js/effects/seasons.js"></script>

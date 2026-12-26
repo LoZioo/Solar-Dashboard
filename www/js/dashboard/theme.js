@@ -24,8 +24,9 @@
 	var DUSK = 90;
 	// In the order the arrows go through them.
 	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
-	// Without a theme chosen with the arrows, it follows the time of day.
-	var DEFAULT_THEME = "auto";
+	// The theme of the settings, "auto" to follow the time of day. The arrows
+	// replace it for a while.
+	var defaultTheme = dashboard.preferences.get("theme");
 
 	var theme = "";
 	var chosenTheme = readTheme();
@@ -35,7 +36,7 @@
 	function readTheme() {
 		var found = /[?&]theme=([a-z]+)/.exec(window.location.search);
 
-		return found && THEMES.indexOf(found[1]) >= 0 ? found[1] : DEFAULT_THEME;
+		return found && THEMES.indexOf(found[1]) >= 0 ? found[1] : dashboard.preferences.get("theme");
 	}
 
 	// Sunrise and sunset in minutes of the local clock (NOAA approximation).
@@ -86,7 +87,7 @@
 		var query = window.location.search.replace(/^\?/, "").replace(/(^|&)theme=[^&]*/g, "").replace(/^&/, "");
 		var address;
 
-		if (name !== DEFAULT_THEME) {
+		if (name !== defaultTheme) {
 			query += (query ? "&" : "") + "theme=" + name;
 		}
 
@@ -102,7 +103,7 @@
 	function endForcedTheme() {
 		var slot;
 
-		if (chosenTheme === "auto") {
+		if (chosenTheme === defaultTheme) {
 			return;
 		}
 
@@ -111,13 +112,13 @@
 		if (chosenSlot === "") {
 			chosenSlot = slot;
 		} else if (slot !== chosenSlot) {
-			chosenTheme = "auto";
+			chosenTheme = defaultTheme;
 			writeTheme(chosenTheme);
 		}
 	}
 
 	function applyTheme() {
-		var icons = ["solar", "load", "grid", "navbar", "refresh", "arrow-left", "arrow-right"];
+		var icons = ["solar", "load", "grid", "navbar", "refresh", "settings", "arrow-left", "arrow-right"];
 		var next;
 		var dark;
 		var i;
@@ -147,13 +148,23 @@
 		var index = THEMES.indexOf(theme) + step;
 		var name = THEMES[(index + THEMES.length) % THEMES.length];
 
-		chosenTheme = name === themeByTime() ? "auto" : name;
+		chosenTheme = defaultTheme === "auto" && name === themeByTime() ? "auto" : name;
 		chosenSlot = "";
 		applyTheme();
 		// The weather icons differ between day and night themes.
 		dashboard.showWeather();
 		writeTheme(chosenTheme);
 	}
+
+	// Keep a theme, or follow the time of day again with "auto".
+	dashboard.setFixedTheme = function (name) {
+		defaultTheme = name;
+		chosenTheme = name;
+		chosenSlot = "";
+		applyTheme();
+		dashboard.showWeather();
+		writeTheme(name);
+	};
 
 	dashboard.applyTheme = applyTheme;
 	dashboard.changeTheme = changeTheme;

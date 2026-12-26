@@ -203,6 +203,14 @@
 	}
 	setUpClouds();
 	fall.style.display = "";
+
+	// Without animations only the ground follows the weather.
+	if (window.Dashboard.preferences.still()) {
+		window.setInterval(update, 1000);
+		update();
+		return;
+	}
+
 	window.setInterval(function () {
 		if (ticks++ % 10 === 0) {
 			update();
