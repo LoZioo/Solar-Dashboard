@@ -23,6 +23,12 @@
 
 .sprite.pet-cat {
 	background-image: url(../../images/mascot/cat.svg);
+	-webkit-transform-origin: 36px 58px;
+	transform-origin: 36px 58px;
+}
+
+.sprite.pet-dog {
+	background-image: url(../../images/mascot/dog.svg);
 }
 
 .mascot-window {

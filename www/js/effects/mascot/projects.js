@@ -72,6 +72,10 @@
 		}
 	}
 
+	// dog.js lets the dog out of the kennel and back in.
+	mascot.showKennel = showKennel;
+	mascot.KENNEL_X = KENNEL_X;
+
 	showGarden();
 	showKennel();
 	showTree();

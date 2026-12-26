@@ -114,6 +114,10 @@ Someone comes to the house.
 
 A grey cat lives around the house on its own. It climbs the garage, the roof, the utility pole, a tree and the kennel, walks about the lawn and the vegetable garden, washes, hunts and naps. It sleeps more at night, goes under the roof in the rain or snow, and meows when touched.
 
+### The dog
+
+Once the puppy of `dog` has arrived, it also comes out of its kennel on its own. It strolls, sniffs, digs, chases its tail, runs about, dozes and runs to say hello. With the cat it cuddles, naps side by side or plays chase up the tree. It stays in at night most of the time and whenever it rains or snows. Touch the kennel to call it, or touch the dog to hear it bark.
+
 ## 7. Garage and car
 
 The garage door opens onto a workshop. The car or a blue motorcycle comes out, at random.
