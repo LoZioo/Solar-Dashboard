@@ -41,6 +41,9 @@
 	var TOKEN_KEY = "ha-token";
 	var POLL_INTERVAL_MS = 5000;
 	var REQUEST_TIMEOUT_MS = 10000;
+	// Charge percentages at which the battery turns yellow and red.
+	var BATTERY_LOW = 20;
+	var BATTERY_EMPTY = 10;
 	// Smaller powers are sensor noise: nothing flows.
 	var MIN_FLOW_W = 25;
 
@@ -83,6 +86,8 @@
 	var SPACING = 50;
 	var SEGMENT = 12;
 	var START_DELAY = 1500;
+	// Length of cable over which a segment appears and disappears.
+	var FADE = 12;
 	var timers = {};
 
 	var LANGUAGE_KEY = "language";
@@ -201,6 +206,9 @@
 		var steps = Math.ceil(Math.abs(to - from) / 4);
 		var rules = "";
 		var angle = null;
+		// A short cable clips a segment that travels further than the cable is long.
+		var clipped = Math.abs(to - from) > length;
+		var fade = clipped ? Math.min(FADE, length / 2) : FADE;
 		var i;
 
 		// Positions before the start and after the end continue in a straight line.
@@ -229,6 +237,10 @@
 			var after = point(distance + 1);
 			var turn = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI;
 
+			// Distance from the nearer end of the way, where the segment is invisible.
+			var edge = clipped ? Math.min(distance, length - distance) :
+				Math.min(Math.abs(distance - from), Math.abs(to - distance));
+
 			// Keep turning the short way between one frame and the next.
 			if (angle !== null) {
 				turn -= 360 * Math.round((turn - angle) / 360);
@@ -237,7 +249,7 @@
 
 			rules += (100 * moment).toFixed(3) + "% { -webkit-transform: translate3d(" +
 				(here.x - offsetX).toFixed(1) + "px, " + (here.y - offsetY).toFixed(1) + "px, 0) rotate(" +
-				angle.toFixed(1) + "deg); }\n";
+				angle.toFixed(1) + "deg); opacity: " + Math.max(0, Math.min(1, edge / fade)).toFixed(2) + "; }\n";
 		}
 
 		// The segment reaches the end of the cable at this moment and starts again.
@@ -552,6 +564,17 @@
 		writeTheme(chosenTheme);
 	}
 
+	// Class of the battery title, which gives the gauge its colour.
+	function batteryClass(percent) {
+		var shown = hasValue(percent) ? Math.round(percent) : null;
+
+		if (shown === null || shown > BATTERY_LOW) {
+			return "label";
+		}
+
+		return shown > BATTERY_EMPTY ? "label battery-low" : "label battery-empty";
+	}
+
 	function render() {
 		var percent = readings.batteryPercent;
 
@@ -564,6 +587,7 @@
 		showState("battery-state", describeFlow(readings.batteryW, "discharging", "charging"));
 
 		setText("battery-level", hasValue(percent) ? Math.round(percent) : MISSING);
+		setAttribute(byId("battery-label"), "class", batteryClass(percent));
 		byId("battery-fill").style.width = (hasValue(percent) ? Math.max(0, Math.min(100, percent)) : 0) + "%";
 		// A nearly full fill reaches the rounded right side too.
 		byId("battery-fill").style.borderRadius = percent >= 95 ? "5px" : "5px 0 0 5px";

@@ -323,6 +323,26 @@ p {
 	border-radius: 5px 0 0 5px;
 }
 
+/* Yellow when the charge is low, red when it is at the minimum. */
+
+.battery-low .battery-gauge,
+.battery-low .battery-pole {
+	background: #fff0c2;
+}
+
+.battery-low .battery-fill {
+	background: #ffc400;
+}
+
+.battery-empty .battery-gauge,
+.battery-empty .battery-pole {
+	background: #ffdcdc;
+}
+
+.battery-empty .battery-fill {
+	background: #f01818;
+}
+
 .battery-level {
 	position: relative;
 	font-size: 0.9375rem;
