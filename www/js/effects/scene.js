@@ -1,7 +1,7 @@
 /*
  * Life in the scene: drifting clouds, birds, fireflies, a plane, shooting stars,
  * and rain, snow, hail, wind, fog and lightning from the weather shown next to the
- * date. ES5 only. Open the page with ?weather=<condition> to try one.
+ * date. ES5 only.
  */
 
 (function () {

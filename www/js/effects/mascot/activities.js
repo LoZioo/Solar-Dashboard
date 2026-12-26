@@ -293,7 +293,6 @@
 		}
 	};
 
-	mascot.ROOMS = ROOMS;
 	mascot.ACTIVITIES = ACTIVITIES;
 	mascot.indoors = indoors;
 	mascot.atWindow = atWindow;

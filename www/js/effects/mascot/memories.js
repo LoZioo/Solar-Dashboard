@@ -124,8 +124,5 @@
 	};
 
 	showRecordFlag();
-	// Sample readings would set false records.
-	if (!/[?&]demo=/.test(window.location.search)) {
-		window.setInterval(sample, SAMPLE_MS);
-	}
+	window.setInterval(sample, SAMPLE_MS);
 }());

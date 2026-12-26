@@ -24,7 +24,7 @@
 	var DUSK = 90;
 	// In the order the arrows go through them.
 	var THEMES = ["dawn", "morning", "day", "sunset", "dusk", "night"];
-	// Theme of a page opened without ?theme=<name>: it follows the time of day.
+	// Without a theme chosen with the arrows, it follows the time of day.
 	var DEFAULT_THEME = "auto";
 
 	var theme = "";

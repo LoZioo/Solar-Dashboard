@@ -1,7 +1,6 @@
 /*
  * The Claude Code mascot living around the house: it picks what to do next and
  * one slow timer drives it, to spare the tablet.
- * Open the page with ?mascot=<name> to watch one activity again and again.
  */
 
 (function () {
@@ -41,7 +40,6 @@
 	var lastDone = mascot.load("done", {});
 	// When it last rained, for the rainbow.
 	var lastRain = mascot.load("rain", 0);
-	var forced = /[?&]mascot=([a-z]+)/.exec(window.location.search);
 
 	// Activities that depend on the plant, the weather and the hour.
 	function addMore(names) {
@@ -239,23 +237,11 @@
 			name = pick(names);
 		} while (names.length > 4 && recent.indexOf(name) >= 0);
 
-		if (forced) {
-			name = mascot.ACTIVITIES[forced[1]] ? forced[1] : "home";
-			// The name of a room: stay in that room.
-			if (mascot.ROOMS[forced[1]]) {
-				return mascot.indoors(mascot.ROOMS[forced[1]](0));
-			}
-		}
-
 		recent = [name].concat(recent).slice(0, 3);
 		if (COOLDOWN_MINUTES[name]) {
 			lastDone[name] = new Date().getTime();
 			mascot.save("done", lastDone);
 		}
-		if (forced) {
-			return mascot.ACTIVITIES[name]();
-		}
-
 		// A breather between one thing and the next: 5 to 30 seconds.
 		var rest = play(["stand", "stand", "stand", "blink"], mascot.between(30, 200), 3);
 
@@ -290,7 +276,7 @@
 	dress();
 	window.setInterval(dress, 600000);
 	stage.style.display = "block";
-	queue = forced ? [] : [play(["waveA", "waveB"], 18, 2)];
+	queue = [play(["waveA", "waveB"], 18, 2)];
 	show("stand");
 
 	window.setInterval(function () {

@@ -1,6 +1,6 @@
 /*
  * The season of the year: blossom in spring, fruit in summer, red leaves and
- * pumpkins in autumn, snowy trees in winter, butterflies while it is warm. ES5 only. Open the page with ?season=<name> to try one.
+ * pumpkins in autumn, snowy trees in winter, butterflies while it is warm. ES5 only.
  */
 
 (function () {
@@ -15,8 +15,7 @@
 	// Where the butterflies flutter, in the coordinates of the background.
 	var SPOTS = [[140, 380], [640, 396]];
 
-	var forced = /[?&]season=(spring|summer|autumn|winter)/.exec(window.location.search);
-	var season = forced ? forced[1] : NAMES[new Date().getMonth()];
+	var season = NAMES[new Date().getMonth()];
 	var layer = document.getElementById("season");
 	var sky = document.getElementById("sky");
 	var butterflies = [];
@@ -50,9 +49,7 @@
 
 	// It is not autumn yet when the page stays open over the end of summer.
 	function refresh() {
-		var now = forced ? forced[1] : NAMES[new Date().getMonth()];
-
-		if (now !== season) {
+		if (NAMES[new Date().getMonth()] !== season) {
 			window.location.reload();
 			return;
 		}

@@ -1,7 +1,6 @@
 /*
  * Decorations and visitors for the holidays. ES5 only. It runs before the mascot,
- * which wears the hat of the holiday. Open the page with ?holiday=<name> to try one:
- * christmas, newyear, epiphany, valentine, carnival, easter or halloween.
+ * which wears the hat of the holiday.
  */
 
 (function () {
@@ -106,8 +105,7 @@
 		}
 	}
 
-	var forced = /[?&]holiday=([a-z]+)/.exec(window.location.search);
-	var name = forced ? forced[1] : holiday(new Date());
+	var name = holiday(new Date());
 	var i;
 
 	if (!name) {

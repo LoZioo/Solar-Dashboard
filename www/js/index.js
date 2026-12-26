@@ -25,7 +25,7 @@
 	var BATTERY_LOW = 20;
 	var BATTERY_EMPTY = 10;
 
-	var readings = dashboard.demo || {};
+	var readings = {};
 	var shownMinute = -1;
 
 	function formatPower(watts) {
@@ -155,10 +155,6 @@
 	}, false);
 
 	tick();
-	// After the first tick: the sky needs the theme.
-	if (dashboard.demo) {
-		dashboard.setWeather(readings.weather);
-	}
 	translate();
 	// The page height changes when the system bar is shown or hidden.
 	window.addEventListener("resize", dashboard.layoutLinks, false);
@@ -169,14 +165,12 @@
 		document.documentElement.className = "";
 
 		// Ask for the token after the page is on screen.
-		if (!dashboard.demo) {
-			window.setTimeout(function () {
-				dashboard.connect(function (latest) {
-					readings = latest;
-					render();
-					dashboard.setWeather(readings.weather);
-				});
-			}, 500);
-		}
+		window.setTimeout(function () {
+			dashboard.connect(function (latest) {
+				readings = latest;
+				render();
+				dashboard.setWeather(readings.weather);
+			});
+		}, 500);
 	}, false);
 }());
