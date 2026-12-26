@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: Apply Solar-Dashboard conventions to HTML, CSS, JavaScript, Python tools, and Home Assistant configuration.
+description: Apply Solar-Retro-Cottage conventions to HTML, CSS, JavaScript, Python tools, and Home Assistant configuration.
 ---
 
 # Code Style

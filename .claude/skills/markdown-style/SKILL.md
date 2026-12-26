@@ -1,6 +1,6 @@
 ---
 name: markdown-style
-description: Write or edit English technical documentation for Solar-Dashboard, including setup, Home Assistant integration, and tablet testing.
+description: Write or edit English technical documentation for Solar-Retro-Cottage, including setup, Home Assistant integration, and tablet testing.
 ---
 
 # Markdown Style

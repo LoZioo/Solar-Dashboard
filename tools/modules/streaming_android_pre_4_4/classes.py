@@ -1437,7 +1437,7 @@ class Streaming:
 		add_action(info_menu, "About", partial(
 			messagebox.showinfo,
 			"About",
-			"Solar-Dashboard USB viewer\nAndroid versions before 4.4\n\n"
+			"Solar-Retro-Cottage USB viewer\nAndroid versions before 4.4\n\n"
 			"Screen streaming and remote control over ADB.\n\n"
 			f"Copyright 2026 Davide Scalisi\n{GITHUB_URL}",
 			parent=window

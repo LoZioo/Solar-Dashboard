@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Create a Git commit for Solar-Dashboard when explicitly requested, using Conventional Commits.
+description: Create a Git commit for Solar-Retro-Cottage when explicitly requested, using Conventional Commits.
 ---
 
 # Commit

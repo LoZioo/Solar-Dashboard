@@ -1,8 +1,8 @@
-# Solar-Dashboard
+# Solar Retro Cottage
 
 This project was built in close collaboration with agentic AI.
 
-Solar-Dashboard is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard is in development. It reads the data from the Home Assistant REST API. The interface is inspired by the Solplanet app.
+Solar Retro Cottage is a project to display photovoltaic readings on older tablets using native HTML, CSS, and JavaScript. The dashboard is in development. It reads the data from the Home Assistant REST API. The interface is inspired by the Solplanet app.
 
 | Dawn in spring | Morning in winter |
 | --- | --- |

@@ -2,7 +2,7 @@
  * What the other scripts of the dashboard share, in window.Dashboard. Without a
  * configuration it is not defined and they do nothing.
  *
- * Solar Dashboard runs on ES5 and later.
+ * Solar Retro Cottage runs on ES5 and later.
  * Do not use newer syntax or APIs: let, const, arrow functions, template literals,
  * classes, Promise, fetch or WebSocket. One unsupported syntax stops the whole script.
  */

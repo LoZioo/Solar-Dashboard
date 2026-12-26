@@ -1,4 +1,4 @@
-# Solar-Dashboard
+# Solar Retro Cottage
 
 ## Obiettivo
 

@@ -83,8 +83,8 @@
 
 			return '<div class="settings-clawd"></div>' +
 				'<p class="settings-author">' + escape(text("madeBy")) + " Davide Scalisi (LoZioo)</p>" +
-				'<p><a class="settings-link" href="https://github.com/LoZioo/Solar-Dashboard" target="_blank">' +
-				"github.com/LoZioo/Solar-Dashboard</a></p>" +
+				'<p><a class="settings-link" href="https://github.com/LoZioo/Solar-Retro-Cottage" target="_blank">' +
+				"github.com/LoZioo/Solar-Retro-Cottage</a></p>" +
 				'<div class="settings-facts">' + fact(text("lastReading"), dashboard.lastReading() || dashboard.MISSING) +
 				fact(text("pageDate"), day) + "</div>" +
 				'<p class="settings-notice">' + escape(text("unofficial")) + "</p>";
