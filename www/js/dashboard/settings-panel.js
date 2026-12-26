@@ -58,6 +58,10 @@
 		return '<div class="settings-fact"><span>' + escape(label) + "</span><strong>" + escape(value) + "</strong></div>";
 	}
 
+	function link(address) {
+		return '<a class="settings-link" href="https://' + address + '" target="_blank">' + address + "</a>";
+	}
+
 	var CONTENT = {
 		look: function () {
 			var theme = preferences.get("theme");
@@ -83,8 +87,7 @@
 
 			return '<div class="settings-clawd"></div>' +
 				'<p class="settings-author">' + escape(text("madeBy")) + " Davide Scalisi (LoZioo)</p>" +
-				'<p><a class="settings-link" href="https://github.com/LoZioo/Solar-Retro-Cottage" target="_blank">' +
-				"github.com/LoZioo/Solar-Retro-Cottage</a></p>" +
+				"<p>" + link("github.com/LoZioo") + link("github.com/LoZioo/Solar-Retro-Cottage") + "</p>" +
 				'<div class="settings-facts">' + fact(text("lastReading"), dashboard.lastReading() || dashboard.MISSING) +
 				fact(text("pageDate"), day) + "</div>" +
 				'<p class="settings-notice">' + escape(text("unofficial")) + "</p>";
