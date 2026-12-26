@@ -216,7 +216,6 @@
 	}
 
 	dashboard.connect = connect;
-	dashboard.request = request;
 	// An empty value deletes the token.
 	dashboard.saveToken = saveToken;
 	dashboard.lastReading = function () {

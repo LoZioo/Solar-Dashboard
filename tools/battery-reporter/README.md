@@ -21,7 +21,7 @@ battery-reporter.sh --> webhook --> automation --+--> number helper: stores the 
 6. After a failed report, such as with the Wi-Fi off or Home Assistant down, the script tries again every 10 seconds until the current level arrives.
 7. When the level does not change for 10 minutes, the script sends it again. This shows that the tablet is alive, and makes the automation act again on a charger switched by hand.
 
-The script does not know the helper or the switch: only the automation does. The helper is not needed to switch the charger. It keeps the level, to show it in Home Assistant and in the dashboard and to record its history.
+The script does not know the helper or the switch: only the automation does. The helper is not needed to switch the charger. It keeps the level, to show it in Home Assistant and to record its history.
 
 No access token is involved. The webhook ID works as a password, so use a long random one. Someone on your network who knows it can send false levels, which can switch the charger.
 
@@ -91,8 +91,7 @@ The installer keeps the address in `/data/local/battery-reporter.url`, copies th
 ## Check
 
 1. The helper in Home Assistant shows the level of the tablet. The installer only checks that Home Assistant answers, which it also does for an unknown webhook ID.
-2. In the dashboard settings, type the entity ID of the helper as the battery entity of the Tablet tab. The level appears below it.
-3. Unplug the USB cable, or the tablet may keep charging from the computer.
+2. Unplug the USB cable, or the tablet may keep charging from the computer.
 
 To send a report at once:
 
