@@ -41,9 +41,8 @@
 			<path id="link-grid"/>
 		</svg>
 
-		<!-- Status badge, hidden for now.
-		<p class="status"><span class="dot"></span><span id="status-text">Caricamento</span></p>
-		-->
+		<!-- Shown only when the data is not arriving. -->
+		<p class="status" id="status"><span class="dot"></span><span id="status-text"></span></p>
 
 		<section class="reading reading-solar">
 			<h2 class="label">
@@ -85,7 +84,7 @@
 		<!-- Time and date of the device. -->
 		<section class="reading reading-clock">
 			<p class="value" id="clock-time">&#8212;</p>
-			<p class="label"><span id="clock-date"></span><span class="weather"><img id="weather-icon" width="24" height="24" alt=""><span id="weather-temperature"></span></span></p>
+			<p class="label"><span id="clock-date"></span><span class="weather" id="weather"><img id="weather-icon" width="24" height="24" alt=""><span id="weather-temperature"></span></span></p>
 		</section>
 
 		<!-- The flag on the garage roof switches language. -->

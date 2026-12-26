@@ -1,11 +1,11 @@
 /*
  * Copy this file to config.js and fill it in. Git ignores config.js.
  * Do not write the Home Assistant token here: anyone who opens the page can read this file.
+ * The dashboard asks for it on each device and keeps it in the browser.
  * The dashboard runs on an old browser: use ES5 syntax only.
  */
 window.DASHBOARD_CONFIG = {
-	// Settings for the Home Assistant connection, not implemented yet:
-	// the dashboard still shows sample readings.
+	// Settings for the Home Assistant connection.
 	api: {
 		// Leave empty when Home Assistant serves the dashboard.
 		url: "http://homeassistant.local:8123",

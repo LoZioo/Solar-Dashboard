@@ -76,15 +76,15 @@ p {
 /* Status */
 
 .status {
+	display: none;
 	position: absolute;
 	white-space: nowrap;
-	top: 50%;
+	top: 80px;
 	left: 16px;
-	margin-top: -14px;
 	padding: 5px 10px;
 	font-size: 0.9375rem;
-	color: #00796b;
-	background: #e0f7f4;
+	color: #a94f00;
+	background: #ffefdc;
 	border-radius: 8px;
 }
 

@@ -17,12 +17,12 @@
 		return;
 	}
 
-	// The api group will be used by the Home Assistant connection.
 	var settings = config.dashboard || {};
+	var api = config.api || {};
+	var entities = api.entities || {};
 
-	// Placeholder readings until Home Assistant is connected.
 	// gridW is positive when importing, batteryW is positive when discharging.
-	// Open the page with ?demo=2, 3 or 4 to see the other examples.
+	// Open the page with ?demo=1, 2, 3 or 4 to see examples without Home Assistant.
 	var DEMOS = {
 		// Night: the battery feeds the house.
 		"1": { solarW: 0, loadW: 340, gridW: -18, batteryW: 358, batteryPercent: 49, weather: { condition: "partlycloudy", temperature: 10 } },
@@ -35,7 +35,19 @@
 	};
 
 	var demo = /[?&]demo=([1234])/.exec(window.location.search);
-	var SAMPLE_READINGS = DEMOS[demo ? demo[1] : "1"];
+	var readings = demo ? DEMOS[demo[1]] : {};
+
+	// The token is typed once on each device and kept by its browser, never in a file.
+	var TOKEN_KEY = "ha-token";
+	var POLL_INTERVAL_MS = 5000;
+	var REQUEST_TIMEOUT_MS = 10000;
+	// Smaller powers are sensor noise: nothing flows.
+	var MIN_FLOW_W = 25;
+
+	var token = "";
+	// "" while all is well, otherwise the key of the text to show.
+	var problem = "";
+	var lastReading = "";
 	// Temporary, to look at the icons: ?weather=<condition>.
 	var forcedWeather = /[?&]weather=([a-z-]+)/.exec(window.location.search);
 	// Weather states of Home Assistant, each with its icon.
@@ -78,12 +90,14 @@
 	var TEXTS = {
 		en: {
 			systemBar: "System bar",
+			offline: "No connection",
+			lastData: "data from",
+			noToken: "Token missing: press refresh",
 			solar: "Solar",
 			load: "Consumption",
 			grid: "Grid",
 			battery: "Battery",
 			refresh: "Refresh",
-			sample: "Sample data",
 			noData: "No data",
 			idle: "Idle",
 			importing: "Importing",
@@ -95,12 +109,14 @@
 		},
 		it: {
 			systemBar: "Barra di sistema",
+			offline: "Nessuna connessione",
+			lastData: "dati delle",
+			noToken: "Manca il token: premi aggiorna",
 			solar: "Solare",
 			load: "Consumo",
 			grid: "Rete",
 			battery: "Batteria",
 			refresh: "Aggiorna",
-			sample: "Dati di esempio",
 			noData: "Nessun dato",
 			idle: "Inattiva",
 			importing: "Prelievo",
@@ -170,7 +186,7 @@
 			return "noData";
 		}
 
-		if (Math.round(watts) === 0) {
+		if (Math.abs(watts) < MIN_FLOW_W) {
 			return "idle";
 		}
 
@@ -321,7 +337,7 @@
 	// The sign of the watts gives the direction of the moving segments.
 	// A warm flow is drawn in orange.
 	function setFlow(id, watts, warm) {
-		var active = hasValue(watts) && Math.round(watts) !== 0;
+		var active = hasValue(watts) && Math.abs(watts) >= MIN_FLOW_W;
 		var direction = watts < 0 ? -1 : 1;
 		var flow = byId(id);
 		var holder;
@@ -468,7 +484,7 @@
 
 	// Temperature and icon next to the date.
 	function showWeather() {
-		var weather = SAMPLE_READINGS.weather || {};
+		var weather = readings.weather || {};
 		var condition = forcedWeather ? forcedWeather[1] : weather.condition;
 		var degrees = hasValue(weather.temperature) ? Math.round(weather.temperature) + "\u00b0" : MISSING + "\u00b0";
 		var icon = byId("weather-icon");
@@ -478,6 +494,8 @@
 		var sun = sunTimes(now);
 		var path;
 
+		// Without a weather entity there is nothing to show next to the date.
+		byId("weather").style.display = demo || entities.weather ? "inline" : "none";
 		setText("weather-temperature", degrees);
 
 		if (WEATHER_ICONS.indexOf(condition) < 0) {
@@ -534,7 +552,7 @@
 		writeTheme(chosenTheme);
 	}
 
-	function render(readings) {
+	function render() {
 		var percent = readings.batteryPercent;
 
 		setText("solar-value", formatPower(readings.solarW));
@@ -560,6 +578,191 @@
 
 	function twoDigits(number) {
 		return (number < 10 ? "0" : "") + number;
+	}
+
+	function showStatus() {
+		var text = problem ? TEXTS[language][problem] : "";
+
+		if (problem && lastReading) {
+			text += " \u00b7 " + TEXTS[language].lastData + " " + lastReading;
+		}
+
+		setText("status-text", text);
+		byId("status").style.display = problem ? "block" : "none";
+	}
+
+	function readToken() {
+		try {
+			return window.localStorage.getItem(TOKEN_KEY) || "";
+		} catch (error) {
+			return "";
+		}
+	}
+
+	function saveToken(value) {
+		try {
+			window.localStorage.setItem(TOKEN_KEY, value);
+		} catch (error) {
+			// The token lasts until the page is reloaded.
+		}
+	}
+
+	function askToken(message) {
+		token = (window.prompt(message) || "").replace(/\s+/g, "");
+		saveToken(token);
+		return token !== "";
+	}
+
+	// Read one address of the Home Assistant REST API. status is 0 without an answer.
+	function request(path, done) {
+		var xhr = new XMLHttpRequest();
+		var finished = false;
+		var timer;
+
+		function finish(status, data) {
+			if (!finished) {
+				finished = true;
+				window.clearTimeout(timer);
+				done(status, data);
+			}
+		}
+
+		timer = window.setTimeout(function () {
+			finish(0, null);
+			xhr.abort();
+		}, REQUEST_TIMEOUT_MS);
+
+		xhr.onreadystatechange = function () {
+			var data = null;
+
+			if (xhr.readyState !== 4) {
+				return;
+			}
+
+			try {
+				data = JSON.parse(xhr.responseText);
+			} catch (error) {
+				data = null;
+			}
+
+			finish(xhr.status, data);
+		};
+
+		try {
+			xhr.open("GET", (api.url || "").replace(/\/+$/, "") + path, true);
+			xhr.setRequestHeader("Authorization", "Bearer " + token);
+			xhr.send();
+		} catch (error) {
+			// A wrong address or a token with characters that a header cannot hold.
+			finish(0, null);
+		}
+	}
+
+	// Watts of an entity, or null when it has no reading.
+	function watts(state) {
+		var value = state ? parseFloat(state.state) : NaN;
+		var unit = state && state.attributes ? state.attributes.unit_of_measurement : "";
+
+		if (!isFinite(value)) {
+			return null;
+		}
+
+		return unit === "kW" ? value * 1000 : value;
+	}
+
+	function toReadings(states) {
+		var solar = watts(states.solarPower);
+		var grid = watts(states.gridPower);
+		var battery = watts(states.batteryPower);
+		var load = watts(states.loadPower);
+		var percent = states.batteryLevel ? parseFloat(states.batteryLevel.state) : NaN;
+		var weather = states.weather;
+
+		if (grid !== null && api.gridPositive === "export") {
+			grid = -grid;
+		}
+
+		if (battery !== null && api.batteryPositive === "charge") {
+			battery = -battery;
+		}
+
+		if (!entities.loadPower && solar !== null && grid !== null && battery !== null) {
+			load = Math.max(0, solar + grid + battery);
+		}
+
+		return {
+			solarW: solar,
+			loadW: load,
+			gridW: grid,
+			batteryW: battery,
+			batteryPercent: isFinite(percent) ? percent : null,
+			weather: weather ? { condition: weather.state, temperature: (weather.attributes || {}).temperature } : null
+		};
+	}
+
+	// Read the entities one after the other, then wait before starting again,
+	// so requests never overlap.
+	function poll() {
+		var names = Object.keys(entities).filter(function (name) {
+			return entities[name];
+		});
+		var states = {};
+
+		function fail() {
+			problem = "offline";
+			showStatus();
+			window.setTimeout(poll, POLL_INTERVAL_MS);
+		}
+
+		function next(index) {
+			if (index === names.length) {
+				var now = new Date();
+
+				problem = "";
+				lastReading = twoDigits(now.getHours()) + ":" + twoDigits(now.getMinutes());
+				readings = toReadings(states);
+				render();
+				showWeather();
+				showStatus();
+				window.setTimeout(poll, POLL_INTERVAL_MS);
+				return;
+			}
+
+			request("/api/states/" + encodeURIComponent(entities[names[index]]), function (status, data) {
+				if (status === 401) {
+					if (askToken("Home Assistant refused the token. Paste a valid one:")) {
+						poll();
+					} else {
+						problem = "noToken";
+						showStatus();
+					}
+					return;
+				}
+
+				// An entity that does not exist is a missing reading, not a lost connection.
+				if (status !== 404 && (status !== 200 || !data)) {
+					fail();
+					return;
+				}
+
+				states[names[index]] = status === 200 ? data : null;
+				next(index + 1);
+			});
+		}
+
+		next(0);
+	}
+
+	function connect() {
+		token = readToken();
+
+		if (!token && !askToken("Paste your Home Assistant long-lived access token:")) {
+			problem = "noToken";
+			showStatus();
+			return;
+		}
+
+		poll();
 	}
 
 	function showClock() {
@@ -595,16 +798,12 @@
 		byId("language-flag").src = language === "it" ? "images/flags/it.svg" : "images/flags/gb.svg";
 		byId("language-button").setAttribute("aria-label", language === "it" ? "English" : "Italiano");
 
-		// The status badge is commented out in the page for now.
-		if (byId("status-text")) {
-			byId("status-text").textContent = TEXTS[language].sample;
-		}
-
 		byId("navbar-button").setAttribute("aria-label", TEXTS[language].systemBar);
 		byId("refresh-button").setAttribute("aria-label", TEXTS[language].refresh);
 		document.documentElement.lang = language;
 		showClock();
-		render(SAMPLE_READINGS);
+		render();
+		showStatus();
 	}
 
 	byId("language-button").addEventListener("click", function () {
@@ -644,5 +843,10 @@
 	// The images of the theme, requested above, are loaded by now.
 	window.addEventListener("load", function () {
 		document.documentElement.className = "";
+
+		// Ask for the token after the page is on screen.
+		if (!demo) {
+			window.setTimeout(connect, 500);
+		}
 	}, false);
 }());
